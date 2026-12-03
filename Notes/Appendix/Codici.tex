@@ -1,0 +1,692 @@
+\section{Simulazione del Teorema del Limite Centrale}
+
+\begin{lstlisting}[style=pythonstyle,
+caption={Simulazione Monte Carlo del TLC}]
+# Importazione delle librerie
+import numpy as np # Libreria per il calcolo scientifico e l'analisi numerica
+import matplotlib.pyplot as plt # Libreria per la creazione di grafici e visualizzazioni
+from scipy.stats import norm # Libreria per la distribuzione normale (gaussiana)
+
+# Impostiamo i parametri della simulazione
+K = 100 # Numero di intervalli (bin) dell'istogramma
+N = 100_000 # Numero di campioni Monte Carlo
+M = 5 # Numero di variabili uniformi da mediare
+
+minh = 0.0 # Estremo inferiore del dominio
+maxh = 1.0 # Estremo superiore del dominio
+
+# Generazione dei campioni Monte Carlo e calcolo delle medie
+np.random.seed(44) # Imposta il seed per la riproducibilità dei risultati
+numeri = np.random.uniform(low=0.0, high=1.0, size=(N, M)) # Genera una matrice (N, M) di numeri uniformi in [0.0, 1.0)
+medie = np.mean(numeri, axis=1) # Calcola la media lungo le righe (axis=1) ottenendo N campioni
+
+# Creazione dell'istogramma e normalizzazione a densità di probabilità
+dx = (maxh - minh) / K # Larghezza di ciascun intervallo (bin)
+h, bin_edges = np.histogram(medie, 
+                            bins=K, 
+                            range=(minh, maxh)
+                            ) # Calcola l'istogramma dei dati e normalizza a densità di probabilità
+
+# Normalizzazione a densità di probabilità
+y = h / (N * dx) # Calcola la densità di probabilità normalizzando i conteggi dell'istogramma
+
+# Calcolo dei punti centrali di ciascun bin
+bin_centers = (bin_edges[:-1] + bin_edges[1:]) * 0.5 # Calcola i punti centrali dei bin dell'istogramma
+
+# Calcoliamo la gaussiana teorica per confronto
+mu = 0.5 # Media teorica della distribuzione uniforme
+sigma = np.sqrt(1/(12*M)) # Deviazione standard teorica della distribuzione delle medie di M variabili uniformi
+gaussiana = norm.pdf(bin_centers, mu, sigma) # Calcola la densità di probabilità della gaussiana teorica
+
+# Creazione del grafico
+plt.figure(figsize=(8, 5)) # Crea una figura per il grafico
+plt.plot(bin_centers, 
+        y, 
+        color="#18314F", 
+        lw=1.8, 
+        label="Istogramma delle medie"
+        ) # Traccia l'istogramma delle medie
+plt.plot(bin_centers, 
+        gaussiana, 
+        color="#FF5733", 
+        lw=1.8, 
+        label="Distribuzione gaussiana teorica"
+        ) # Traccia la distribuzione gaussiana teorica
+plt.title(f"Distribuzione delle medie di {M} variabili uniformi") # Imposta il titolo del grafico
+plt.xlabel("x") # Etichetta dell'asse x
+plt.ylabel("Densità di probabilità f(x)") # Etichetta dell'asse y
+plt.legend() # Aggiunge la legenda al grafico
+plt.show() # Mostra il grafico
+\end{lstlisting}
+
+\section{Evoluzione della distribuzione delle medie al variare di $M$}
+\begin{lstlisting}[style=pythonstyle,
+caption={Evoluzione della distribuzione delle medie al variare di $M$}]
+# Importiamo le librerie necessarie
+import numpy as np # Libreria per il calcolo scientifico e l'analisi numerica
+import matplotlib.pyplot as plt # Libreria per la creazione di grafici e visualizzazioni
+import time # Libreria per la gesitone delle pause temporali
+
+# Impostiamo i parametri della simulazione
+K = 100 # Numero di intervalli (bin) dell'istogramma
+N = 1_000_000 # Numero totale di esperimenti (campioni)
+minh = 0.0 # Estremo inferiore del dominio
+maxh = 1.0 # Estremo superiore del dominio
+
+dx = (maxh - minh) / K # Larghezza di ciascun intervallo (bin)
+
+# Creiamo una figura per l'animazione
+plt.ion() # Abilitiamo la modalità interattiva per l'animazione
+fig, ax = plt.subplots(figsize=(8, 5)) # Creiamo una figura e un set di assi per il grafico
+centri = np.linspace(minh + dx/2, maxh - dx/2, K) # Calcoliamo i punti centrali di ciascun bin
+line, = ax.plot([], [], color="#18314F", lw=1.8) # Creiamo una linea iniziale vuota per l'istogramma
+ax.set_xlim(minh, maxh) # Impostiamo i limiti dell'asse x
+ax.set_ylim(0, 3) # Impostiamo i limiti dell'asse y
+
+ax.set_xlabel("x") # Etichetta dell'asse x
+ax.set_ylabel("Densità di probabilità f(x)") # Etichetta dell'asse y
+
+# Generazione di campione di medie di variabili uniformi
+for M in range(1,20):
+    numeri = np.random.uniform(low=0.0, high=1.0, size=(N, M)) # Genera una matrice (N, M) di numeri uniformi in [0.0, 1.0)
+    medie = np.mean(numeri, axis=1) # Calcola la media lungo le righe (axis=1) ottenendo N campioni
+    
+    # Creazione dell'istogramma e normalizzazione a densità di probabilità
+    h, bin_edges = np.histogram(medie, 
+                                bins=K, 
+                                range=(minh, maxh)
+                                ) # Calcola l'istogramma dei dati e normalizza a densità di probabilità
+
+    # Normalizzazione a densità di probabilità
+    y = h / (N * dx) # Calcola la densità di probabilità normalizzando i conteggi dell'istogramma
+
+    line.set_data(centri, y) # Aggiorna i dati della linea dell'istogramma
+    plt.title(f"Distribuzione delle medie di {M} variabili uniformi") # Imposta il titolo del grafico
+    plt.pause(2) # Pausa per visualizzare l'animazione
+plt.ioff() # Disabilita la modalità interattiva dopo l'animazione
+plt.show() # Mostra il grafico finale
+\end{lstlisting}
+
+\section{Rilassamento collisionale di un gas 1D}
+\begin{lstlisting}[style=pythonstyle,
+caption={Simulazione event-driven del rilassamento collisionale di un gas 1D}]
+    # Importazione delle librerie
+import numpy as np  # Libreria per il calcolo scientifico e array vettoriali
+import matplotlib.pyplot as plt  # Libreria per la creazione di grafici
+from dataclasses import dataclass  # Strumento per definire strutture dati
+
+# Creazione della Data-Class
+@dataclass
+class Gas1D:
+    """Struttura dati vettoriale per la catena 1D di N particelle."""
+    N: int               # Numero totale di particelle
+    m1: float            # Massa della prima specie
+    m2: float            # Massa della seconda specie
+    m: np.ndarray        # Array delle masse
+    x: np.ndarray        # Array delle posizioni in [0, 1]
+    v: np.ndarray        # Array delle velocità in [-1, 1]
+    specie: np.ndarray   # Identificativo della specie (1 o 2)
+    
+# Assegnazione dei parametri della simulazione
+N = 200000 # Numero totale di particelle
+N_COLL = 1_000_000_000_000  # Numero di collisioni da simulare
+M1, M2 = 1.0, 2.0  # Masse delle due specie
+CAMPIONA_DA = 200_000  # Soglia di termalizzazione per il campionamento
+PASSO_CAMP = 500 # Passo di campionamento per la raccolta dei dati
+
+# Inizializzazione della catena di particelle
+np.random.seed(44) # Imposta il seed per la riproducibilità dei risultati
+x = np.linspace(1 / (N + 1), N / (N + 1), N)  # Posizioni equidistanti in (0, 1)
+v = 2.0 * (np.random.random(N) - 0.5)  # Velocità uniformi in [-1, 1)
+
+specie = np.ones(N, dtype=int)   # Assegnazione alternata delle due specie
+specie[1::2] = 2 # Assegnazione alternata delle due specie (1 e 2)
+m = np.where(specie == 1, M1, M2) # Assegnazione delle masse in base alla specie
+
+gas = Gas1D(N=N, m1=M1, m2=M2, m=m, x=x, v=v, specie=specie) # Creazione dell'oggetto Gas1D con i parametri iniziali
+
+# Salvataggio dei dati iniziali in un file di testo
+np.savetxt("gas1D_initial.txt", np.column_stack((gas.x, gas.v, gas.specie)), header="x v specie", comments='') 
+
+# Salvataggio delle velocità iniziali per il confronto finale
+v1_init = gas.v[gas.specie == 1].copy() # Salvataggio delle velocità iniziali della specie 1
+v2_init = gas.v[gas.specie == 2].copy() # Salvataggio delle velocità iniziali della specie 2
+campioni_v1 = [] # Lista per i campioni di velocità della specie 1
+campioni_v2 = [] # Lista per i campioni di velocità della specie 2
+
+# Array di supporto per posizioni e velocità relative (incluso bordo x=1)
+dx = np.empty(N + 1) # Array per le differenze di posizione tra particelle adiacenti
+dv = np.empty(N + 1) # Array per le differenze di velocità tra particelle adiacenti
+
+# Ciclo principale per simulare le collisioni (Event-Driven Molecular Dynamics)
+for step in range(N_COLL):
+    # Calcolo delle distanze relative tra particelle adiacenti e ai bordi
+    dx[0], dv[0] = gas.x[0], gas.v[0]              # Bordo inferiore (x=0)
+    dx[1:N] = gas.x[1:] - gas.x[:-1]               # Distanze relative interne
+    dv[1:N] = gas.v[1:] - gas.v[:-1]               # Velocità relative interne
+    dx[N], dv[N] = 1.0 - gas.x[-1], -gas.v[-1]     # Bordo superiore (x=1)
+    
+    # Calcolo dei tempi di collisione (solo per coppie in avvicinamento)
+    dt = np.where(dv < -1e-15, -dx / dv, np.inf) # Tempi di collisione positivi per coppie in avvicinamento
+    icoll = int(np.argmin(dt))                     # Indice del primo urto
+    dt_min = dt[icoll]                             # Intervallo fino all'urto
+    
+    # Aggiornamento delle posizioni al tempo t + dt_min
+    gas.x += gas.v * dt_min 
+
+    # Aggiornamento delle velocità dopo l'urto elastico
+    if icoll == 0:
+        gas.v[0] = -gas.v[0]                       # Rimbalzo parete sinistra
+    elif icoll == N:
+        gas.v[-1] = -gas.v[-1]                     # Rimbalzo parete destra
+    else:
+        i1, i2 = icoll - 1, icoll
+        m1, m2 = gas.m[i1], gas.m[i2]
+        v1, v2 = gas.v[i1], gas.v[i2]
+        v_cm = (m1 * v1 + m2 * v2) / (m1 + m2)
+        gas.v[i1] = (m2 / (m1 + m2)) * (v2 - v1) + v_cm
+        gas.v[i2] = -(m1 / (m1 + m2)) * (v2 - v1) + v_cm
+
+    # Campionamento statistico all'equilibrio
+    if step >= CAMPIONA_DA and step % PASSO_CAMP == 0:
+        campioni_v1.append(gas.v[gas.specie == 1].copy())
+        campioni_v2.append(gas.v[gas.specie == 2].copy())
+
+v1_eq = np.concatenate(campioni_v1)
+v2_eq = np.concatenate(campioni_v2)
+
+# Calcolo delle distribuzioni teoriche di Maxwell-Boltzmann
+v2_init_medio = 1.0 / 3.0  # Valor medio iniziale di v^2 per distribuzione uniforme
+v_th1 = np.sqrt((1.0 + M2 / M1) * v2_init_medio) # Calcolo della velocità termica per la specie 1
+v_th2 = np.sqrt((1.0 + M1 / M2) * v2_init_medio) # Calcolo della velocità termica per la specie 2
+
+v_grid = np.linspace(-4, 4, 400) # Creazione di un array di velocità per il confronto con la distribuzione teorica
+mb_1 = (1.0 / (np.sqrt(np.pi) * v_th1)) * np.exp(-(v_grid**2) / (v_th1**2)) # Distribuzione di Maxwell-Boltzmann per la specie 1
+mb_2 = (1.0 / (np.sqrt(np.pi) * v_th2)) * np.exp(-(v_grid**2) / (v_th2**2)) # Distribuzione di Maxwell-Boltzmann per la specie 2
+
+# Rappresentazione grafica
+fig, axes = plt.subplots(1, 2, figsize=(12, 5)) # Creazione di una figura con due pannelli affiancati
+
+# Pannello sinistro: distribuzione iniziale
+axes[0].hist(v1_init, bins=25, density=True, histtype="step", color="#18314F", lw=1.8, label="Specie 1 (m=1)") # Traccia l'istogramma delle velocità iniziali della specie 1
+axes[0].hist(v2_init, bins=25, density=True, histtype="step", color="#FF5733", lw=1.8, label="Specie 2 (m=9)") # Traccia l'istogramma delle velocità iniziali della specie 2
+axes[0].set_title(f"Distribuzione iniziale (N={N})") # Imposta il titolo del pannello sinistro
+axes[0].set_xlabel("v") # Etichetta dell'asse x
+axes[0].set_ylabel("Densità di probabilità f(v)") # Etichetta dell'asse y
+axes[0].set_xlim(-2, 2) # Limiti dell'asse x
+axes[0].legend() # Aggiunge la legenda al pannello sinistro
+
+# Pannello destro: equilibrio termodinamico in scala logaritmica
+axes[1].hist(v1_eq, bins=60, density=True, histtype="step", linestyle="--", color="#18314F", lw=1.5, label="Simulazione m=1") # Traccia l'istogramma delle velocità della specie 1 all'equilibrio
+axes[1].hist(v2_eq, bins=60, density=True, histtype="step", linestyle="--", color="#555555", lw=1.5, label="Simulazione m=9") # Traccia l'istogramma delle velocità della specie 2 all'equilibrio
+axes[1].plot(v_grid, mb_1, color="#FF5733", lw=1.8, label="Teoria M-B (m=1)") # Traccia la distribuzione teorica di Maxwell-Boltzmann per la specie 1
+axes[1].plot(v_grid, mb_2, color="#18314F", lw=1.8, label="Teoria M-B (m=9)") # Traccia la distribuzione teorica di Maxwell-Boltzmann per la specie 2
+axes[1].set_yscale("log") # Imposta la scala logaritmica per l'asse y
+axes[1].set_ylim(1e-4, 2) # Imposta i limiti dell'asse y in scala logaritmica
+axes[1].set_xlim(-4, 4) # Imposta i limiti dell'asse x
+axes[1].set_title(f"Equilibrio dopo {N_COLL} collisioni") # Imposta il titolo del pannello destro
+axes[1].set_xlabel("v") # Etichetta dell'asse x
+axes[1].set_ylabel("Densità di probabilità f(v)") # Etichetta dell'asse y
+axes[1].legend() # Aggiunge la legenda al pannello destro
+
+plt.tight_layout() # Ottimizza il layout della figura per evitare sovrapposizioni
+plt.show() # Mostra la figura con i due pannelli affiancati
+\end{lstlisting}
+
+\section{Derivazione numerica alle differenze finite}
+
+\begin{lstlisting}[
+    style=pythonstyle,
+    caption={Calcolo della derivata prima al II e IV ordine con condizioni al bordo periodiche},
+    label={lst:derivazione}
+]
+# Importazione delle librerie necessarie
+import numpy as np  # Libreria per il calcolo scientifico e array vettoriali
+import matplotlib.pyplot as plt  # Libreria per la creazione di grafici
+
+# Impostazione dei parametri della griglia
+nx = 32 # Numero di punti della griglia
+L = 2.0 * np.pi  # Lunghezza del dominio
+dx = L / nx  # Passo di discretizzazione
+
+# Costruzione dei punti x_i centrati nelle celle della griglia
+i = np.arange(nx)  # Indici dei punti della griglia
+x = dx * (i + 0.5)  # Coordinate dei punti centrati nelle celle della griglia
+
+# Generazione di una funzione test e della sua derivata esata (per il confronto)
+f = np.sin(x)
+df_esatta = np.cos(x)
+
+# Check rapido dei primi 3 valori
+print("Passo dx: ", dx)
+print("Primi 3 punti su x: ", x[:3])
+print("Primi 3 valori di f: ", f[:3] )
+
+# --- PASSO 2: Funzioni per le derivate con condizioni al bordo periodiche --- 
+
+# Definizione della derivata di secondo ordine con condizioni al bordo periodiche
+def derivata_ii_ordine(f, dx):
+    # f_{i+1} è np.roll(f, -1) e f_{i-1} è np.roll(f, 1)
+    return (np.roll(f, -1) - np.roll(f, 1)) / (2 * dx)
+
+def derivata_iv_ordine(f, dx):
+    a = 2.0 / 3.0
+    b = -1.0 / 12.0
+    term1 = a * (np.roll(f, -1) - np.roll(f, 1))
+    term2 = b * (np.roll(f, -2) - np.roll(f, 2))
+    return (term1 + term2) / dx
+
+# Computazione delle due derivate numeriche
+df_2 = derivata_ii_ordine(f, dx) # Chiamata della funzione per la computazione numerica della derivata di ii ordine
+df_4 = derivata_iv_ordine(f, dx) # Chiamata della funzione per la computazione numerica della derivata di iv ordine
+
+# Confrontiamo l'errore massimo rispetto a cos(x)
+print("Errore max II ordine:", np.max(np.abs(df_2 - df_esatta)))
+print("Errore max IV ordine:", np.max(np.abs(df_4 - df_esatta)))
+
+# -- PASSO 3: Errore teorico, salvataggio su file e grafici ---
+
+# Definizione delle derivate analitiche di ordine superiore per sin(x)
+df3_esatta = -np.cos(x)
+df5_esatta = np.cos(x)
+
+# Errore numerico (calcolato) vs Errore di troncatura (teorico)
+err_num_2 = df_2 - df_esatta
+err_teo_2 = (dx**2 / 6.0) * df3_esatta
+
+err_num_4 = df_4 - df_esatta
+err_teo_4 = -(dx **4 /30.0) * df5_esatta
+
+# Salvataggio su un file di testo delle informazioni
+tabella = np.column_stack((x, f, df_2, err_num_2, err_teo_2, df_4, err_num_4, err_teo_4))
+np.savetxt(
+    "derivazione_risultati.txt",
+    tabella,
+    header="x f df_II err_num_II err_teo_II df_IV err_teo_IV",
+    comments=""
+)
+
+# Grafici di confronto
+fig, axes = plt.subplots(1, 2, figsize=(12,5))
+
+# Pannello sinistro
+axes[0].plot(x, err_num_2, "D", color="#18314F", markersize=5, label="Errore numerico")
+axes[0].plot(x, err_teo_2, "--", color="#FF5733", lw=1.8, label=r"Teoria: $\Delta x^2 f^{(3)}/6$")
+axes[0].set_title(f"N={nx} - Errore al II ordine")
+axes[0].set_xlabel("x")
+axes[0].set_ylabel(r"$\Delta f(x)$")
+axes[0].legend()
+
+# Pannello destro: IV ordine
+axes[1].plot(x, err_num_4, "D", color="#18314F", markersize=5, label="Errore numerico")
+axes[1].plot(x, err_teo_4, "--", color="#FF5733", lw=1.8, label=r"Teoria: $-\Delta x^4 f^{(5)}/30$")
+axes[1].set_title(f"N={nx} - Errore al IV ordine")
+axes[1].set_xlabel("x")
+axes[1].set_ylabel(r"$\Delta f(x)$")
+axes[1].legend()
+
+plt.tight_layout()
+plt.show()
+\end{lstlisting}
+
+\section{Derivazione di una funzione generica}
+
+\begin{lstlisting}[
+    style=pythonstyle,
+    caption={Calcolo della derivata prima al II e IV ordine con condizioni al bordo periodiche},
+    label={lst:derivazione}
+]
+# Importazione delle librerie
+import numpy as np # Libreria per il calcolo scientifico e l'analisi numerica
+import matplotlib.pyplot as plt # Libreria per la creazione di grafici
+
+# Definzione di un dizionario dei pesi per le derivate finite di ordine superiore
+diz_PESI_TAYLOR = {
+    2: (0.5,), # Pesi per la derivata di secondo ordine
+    4: (2.0 / 3.0, -1.0 / 12.0), # Pesi per la derivata di quarto ordine
+    6: (3.0 / 4.0, -3.0 / 20.0, 1.0 / 60.0), # Pesi per la derivata di sesto ordine
+    8: (4.0 / 5.0, -1.0 / 5.0, 4.0 / 105.0, -1.0 / 280.0), # Pesi per la derivata di ottavo ordine
+}
+
+def deriv1d(f, dx, ordine=4):
+    """
+    Calcola la derivata prima di una funzione f(x) utilizzando il metodo delle differenze finite.
+    
+    Parametri:
+    f : array-like
+        Valori della funzione da derivare.
+    dx : float
+        Passo di discretizzazione.
+    ordine : int, opzionale
+        Ordine della derivata (default è 4).
+        
+    Ritorna:
+    df : array-like
+        Derivata prima della funzione f(x).
+    """
+    if ordine not in diz_PESI_TAYLOR:
+        raise ValueError(f"Ordine {ordine} non supportato. Scegliere tra {list(diz_PESI_TAYLOR.keys())}.")
+    
+    pesi = diz_PESI_TAYLOR[ordine]
+    df = np.zeros_like(f)
+    
+    # Calcolo della derivata utilizzando i pesi specificati
+    for i, coeff in enumerate(pesi):
+        df += coeff * (np.roll(f, -(i + 1)) - np.roll(f, i + 1))
+    
+    return df / dx
+
+def analizza_derivata(func, df_analitica, dominio=(0.0, 2.0 * np.pi), nx=64, ordine=4, nome_f="f(x)"):
+    '''
+    Costruisce una grigla di punti centrata su [x_min, x_max], calcola la derivata numerica di f(x) all'ordine scelto
+    e confronta con la derivata analitica df_analitica.
+    '''
+
+    # Creazione della griglia di punti centrata
+    x_min, x_max = dominio
+    dx = (x_max - x_min) / nx
+    x = np.linspace(x_min + dx / 2, x_max - dx / 2, nx)  # Punti centrati nelle celle della griglia
+    
+    # Valutazione della funzione e della sua derivata analitica
+    f_val = func(x)
+    df_esatta = df_analitica(x)
+    df_num = deriv1d(f_val, dx, ordine=ordine)  # Calcolo della derivata numerica
+    errore = df_num - df_esatta  # Calcolo dell'errore numerico
+    
+    print(f"[{nome_f} | nx={nx} | Ordine {ordine}] Errore massimo: {np.max(np.abs(errore)):.3e}")
+    
+    # Grafico a due pannelli: funzione/derivata sopra, errore sotto
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8))
+    
+    ax1.plot(x, f_val, color='blue', lw=1.5, label=nome_f)
+    ax1.plot(x, df_num, "o", color="#18314F", markersize=4, label=f"Derivata numerica (Ordine {ordine})")
+    ax1.plot(x, df_esatta, "--", color="#FF5733", lw=1.5, label="Derivata analitica")
+    ax1.set_title(f"Derivazione numerica di {nome_f} (nx={nx}, Ordine {ordine})")
+    ax1.set_xlabel("x")
+    ax1.set_ylabel("f(x)")
+    ax1.legend()
+
+    # Grafico dell'errore
+    ax2.plot(x, errore, "s", color="#C70039", markersize=4, label=f"Errore (Ordine {ordine})")
+    ax2.axhline(0, color='gray', lw=0.8, ls=':')
+    ax2.set_title(f"Errore di derivazione di {nome_f} (nx={nx}, Ordine {ordine})")
+    ax2.set_xlabel("x")
+    ax2.set_ylabel("Errore assoluto")
+    ax2.legend()
+    
+    plt.tight_layout()
+    plt.show()
+    return x, df_num, errore
+
+# Esempio di utilizzo della funzione deriv1d
+if __name__ == "__main__":
+    # Test 1: Funzione armonica classica sin(x) al IV ordino con nx=32
+    analizza_derivata(
+        func=np.sin,
+        df_analitica=np.cos,
+        dominio=(0.0, 2.0 * np.pi),
+        nx=32,
+        ordine=4,
+        nome_f=r"$\sin(x)$"
+    )
+    
+    # Test 2: Funzione periodica composta f(x) = exp(sin(x)) al VI ordine
+    # Derivata analitica: f'(x) = cos(x) * exp(sin(x))
+    analizza_derivata(
+        func=lambda x: np.exp(np.sin(x)),
+        df_analitica=lambda x: np.cos(x) * np.exp(np.sin(x)),
+        dominio=(0.0, 2.0 * np.pi),
+        nx=64,
+        ordine=6,
+        nome_f=r"$\exp(\sin(x))$"
+    )
+    
+    # Test 3: Onda modulata su un intervallo arbitrario [-pi, pi]
+    # f(x) = sin(2x) + 0.5 * cos(5x) -> f'(x) = 2*cos(2x) - 2.5*sin(5x)
+    analizza_derivata(
+        func=lambda x: np.sin(2.0 * x) + 0.5 * np.cos(5.0 * x),
+        df_analitica=lambda x: 2.0 * np.cos(2.0 * x) - 2.5 * np.sin(5.0 * x),
+        dominio=(-np.pi, np.pi),
+        nx=128,
+        ordine=6,
+        nome_f=r"$\sin(2x) + \frac{1}{2}\cos(5x)$"
+    )
+\end{lstlisting}
+
+\section{Integrazione di ODE e Oscillatore Armonico}
+\label{app:codice_cap4}
+
+\begin{lstlisting}[language=Python, caption={Implementazione completa degli integratori temporali e simulazione dell'oscillatore armonico (\texttt{oscillatore\_armonico.py}).}, label={lst:oscillatore_armonico}]
+# Importazione delle librerie necessarie
+from dataclasses import dataclass  # Strumento per definire strutture dati
+import numpy as np  # Libreria per il calcolo scientifico e array vettoriali
+import matplotlib.pyplot as plt  # Libreria per la creazione di grafici
+
+@dataclass 
+class PuntoMateriale:
+    # Rappresenta lo stato dinamico (posizione, velocità) di un punto materiale in 1D
+    x: float  # Posizione del punto materiale
+    v: float  # Velocità del punto materiale
+    omega: float = 1.0  # Frequenza angolare del punto materiale (valore di default: 1.0)
+    
+    # Il decoratore @property trasforma il metodo 'stato' in un attributo calcolato
+    # in sola lettura: permette di scrivere p.stato (senza parentesi tonde)
+    # ricalcolando al volo l'array [x, v] dai valori correnti di self.x e self.v,
+    # evitando di duplicare i dati in memoria e prevenendo disallineamenti.
+    
+    @property 
+    def stato(self) -> np.ndarray: # -> np.ndarray indica che il metodo restituisce un array numpy (Return type annotation)
+        # Restituisce lo stato dinamico del punto materiale come array numpy
+        return np.array([self.x, self.v], dtype=float)  # Array di tipo float contenente [posizione, velocità]
+    
+    # Il parametro 'self' rappresenta l'istanza specifica della classe su cui
+    # viene chiamato il metodo (es. l'oggetto 'p' in p.energia()). Python lo
+    # passa automaticamente come primo argomento, permettendo al metodo di
+    # leggere e manipolare gli attributi interni (self.x, self.v, self.omega)
+    # propri di quel particolare punto materiale.
+    
+    def energia(self) -> float: # 
+        #Calcola l'energia meccanica specifica E / m = 0.5 * (v^2 + omega^2 * x^2).
+        return 0.5 * (self.v**2 + (self.omega * self.x)**2)
+    
+def derivata_oscillatore(u, t, omega: float = 1.0) -> np.ndarray:
+    #Calcola il membro destro f(u, t) del sistema di ODE dell'oscillatore armonico:
+    #u = [x, v]  -->  du/dt = [v, -omega^2 * x].
+    
+    x, v = u
+    return np.array([v, -(omega ** 2) * x], dtype=float)
+
+# Procedo con gli integratori temporali generici
+
+# ==============================================================================
+# Tutte le funzioni seguenti avanzano lo stato vettoriale 'u' (array NumPy)
+# dall'istante 't' all'istante 't + dt' senza dipendere dal problema fisico
+# specifico: la fisica del sistema è interamente racchiusa nella funzione 'f'.
+# ==============================================================================
+
+def passo_eulero(f, u, t, dt): 
+    # Metodo di Eulero esplicito (I ordine in dt).
+    # Approssima la traiettoria u(t) sull'intervallo [t, t + dt] con la retta
+    # tangente calcolata esclusivamente nel punto iniziale (u, t).
+    
+    # Calcola la derivata all'inizio dell'intervallo: f(u_n, t_n)
+    # e compie un passo intero dt lungo tale direzione.
+    # Errore locale di troncatura: O(dt^2); errore globale: O(dt).
+    # Nota: per sistemi conservativi (come l'oscillatore armonico) introduce
+    # una deriva energetica positiva sistematica (instabilità numerica).
+    return u+ dt * f(u,t) 
+
+def passo_eulero_modificato(f, u, t, dt):
+    
+    # Metodo di Eulero modificato / del punto medio (II ordine in dt).
+    # Schema predittore-correttore a due stadi: stima lo stato a metà passo
+    # e utilizza la pendenza centrale per eseguire il passo completo.
+
+    # 1. Fase di PREDIZIONE: avanza di mezzo passo (0.5 * dt) usando la
+    #    tangente iniziale f(u, t) per stimare lo stato intermedio u^(1)
+    #    all'istante t + dt/2.
+    u_mezzo = u + 0.5 * dt * f(u, t)
+
+    # 2. Fase di CORREZIONE: valuta la pendenza nel punto medio (u_mezzo, t + dt/2)
+    #    e usa questa pendenza centrale (che approssima meglio la pendenza media
+    #    sull'intero intervallo) per avanzare dal punto originale 'u' di un passo dt.
+    #    Errore locale: O(dt^3); errore globale: O(dt^2).
+    return u + dt * f(u_mezzo, t + 0.5 * dt)
+
+def passo_rk2(f, u, t, dt):
+    
+    # Metodo Runge-Kutta del II ordine / schema di Heun (II ordine in dt).
+    # Corrisponde alla scelta dei pesi a_20 = a_21 = 1/2, a_10 = c_2 = 1 nella
+    # famiglia RK2: utilizza la media aritmetica tra pendenza iniziale e finale.
+    
+    # 1. Calcola la pendenza k1 nel punto iniziale (u, t)
+    k1 = f(u, t)
+
+    # 2. Esegue un passo di prova completo di ampiezza dt lungo k1 per stimare
+    #    la posizione di arrivo provvisoria u^(1) all'istante t + dt
+    u_pred = u + dt * k1
+
+    # 3. Calcola la pendenza k2 nel punto di arrivo provvisorio (u_pred, t + dt)
+    k2 = f(u_pred, t + dt)
+
+    # 4. Avanza a partire da 'u' usando la media aritmetica delle due pendenze
+    #    (analogo alla regola dei trapezi nell'integrazione definita).
+    #    Errore locale: O(dt^3); errore globale: O(dt^2).
+    return u + 0.5 * dt * (k1 + k2)
+
+def passo_rk4(f, u, t, dt):
+    
+    # Metodo Runge-Kutta classico del IV ordine (IV ordine in dt).
+    # Combina quattro valutazioni del campo vettoriale (inizio, due al centro,
+    # fine intervallo) con pesi di Simpson (1, 2, 2, 1) / 6.
+    
+    # Nota di notazione: qui k1, k2, k3, k4 sono già moltiplicati per dt, quindi
+    # rappresentano direttamente gli INCREMENTI (spostamenti) nello spazio delle fasi.
+
+    # 1. Incremento k1 basato sulla pendenza all'inizio dell'intervallo (t)
+    k1 = dt * f(u, t)
+
+    # 2. Incremento k2 basato sulla pendenza a metà intervallo (t + dt/2),
+    #    raggiunto spostandosi di mezzo incremento k1
+    k2 = dt * f(u + 0.5 * k1, t + 0.5 * dt)
+
+    # 3. Incremento k3 basato su una seconda stima a metà intervallo (t + dt/2),
+    #    ottenuta correggendo il punto medio tramite k2
+    k3 = dt * f(u + 0.5 * k2, t + 0.5 * dt)
+
+    # 4. Incremento k4 basato sulla pendenza all'estremo finale (t + dt),
+    #    stimato compiendo un passo intero con k3
+    k4 = dt * f(u + k3, t + dt)
+
+    # 5. Media pesata finale: cancella tutti i termini dell'espansione di Taylor
+    #    fino all'ordine dt^4. Errore locale: O(dt^5); errore globale: O(dt^4).
+    return u + (k1 + 2.0 * k2 + 2.0 * k3 + k4) / 6.0
+
+
+# Dizionario di dispatch: associa a ciascuna etichetta testuale il riferimento
+# diretto (senza parentesi tonde) alla rispettiva funzione integratrice.
+# Permette di iterare in modo uniforme su tutti gli algoritmi nel ciclo di test.
+INTEGRATORI = {
+    "Eulero": passo_eulero,
+    "Eulero Modificato": passo_eulero_modificato,
+    "Runge-Kutta 2": passo_rk2,
+    "Runge-Kutta 4": passo_rk4,
+}
+
+# ==============================================================================
+# MOTORE DI INTEGRAZIONE TEMPORALE SU N PERIODI
+# ==============================================================================
+
+def integra_oscillatore(passo_fn, x0=1.0, v0=0.0, omega=1.0, dt=0.05, n_periodi=10):
+    
+    # Integra il moto dell'oscillatore armonico per 'n_periodi' utilizzando
+    # lo schema numerico passato tramite 'passo_fn'.
+    
+    # 1. Inizializzazione dello stato fisico ed energia meccanica iniziale E0
+    p = PuntoMateriale(x=x0, v=v0, omega=omega)
+    E0 = p.energia()
+
+    # 2. Calcolo del periodo T = 2*pi/omega e del numero totale di passi temporali
+    T = 2.0 * np.pi / omega
+    n_passi = int(n_periodi * T / dt)
+
+    # 3. Pre-allocazione degli array NumPy per memorizzare la storia temporale
+    #    (molto più efficiente rispetto all'uso di liste Python con .append())
+    tempi = np.zeros(n_passi + 1)
+    posizioni = np.zeros(n_passi + 1)
+    velocita = np.zeros(n_passi + 1)
+    err_energia = np.zeros(n_passi + 1)
+
+    # Salvataggio delle condizioni iniziali all'indice 0 (t = 0)
+    posizioni[0], velocita[0] = p.x, p.v
+
+    # Funzione wrapper (lambda) che fissa il parametro 'omega' in modo da
+    # adattare derivata_oscillatore(u, t, omega) alla firma standard f(u, t)
+    # richiesta dagli integratori generici.
+    f_sistema = lambda u, t: derivata_oscillatore(u, t, omega=omega)
+
+    # 4. Ciclo principale di avanzamento temporale
+    t = 0.0
+    for i in range(1, n_passi + 1):
+        # Esegue un passo dt sullo stato attuale [p.x, p.v] e aggiorna il punto
+        u_nuovo = passo_fn(f_sistema, p.stato, t, dt)
+        p.x, p.v = u_nuovo
+        t += dt
+
+        # Registra tempo, posizione, velocità ed errore relativo sull'energia
+        # normalizzato sul tempo: |E(t) - E0| / (E0 * t)
+        tempi[i] = t
+        posizioni[i] = p.x
+        velocita[i] = p.v
+        err_energia[i] = abs(p.energia() - E0) / (E0 * t)
+
+    return tempi, posizioni, velocita, err_energia
+
+
+# ==============================================================================
+# ESECUZIONE DEL CONFRONTO E RAPPRESENTAZIONE GRAFICA
+# ==============================================================================
+
+if __name__ == "__main__":
+    # Esegue la simulazione per tutti e 4 gli integratori salvando i risultati
+    # in un dizionario indicizzato dal nome del metodo
+    risultati = {}
+    for nome, fn in INTEGRATORI.items():
+        risultati[nome] = integra_oscillatore(
+            fn, x0=1.0, v0=0.0, omega=1.0, dt=0.05, n_periodi=10
+        )
+
+    # --- FIGURA 1: Orbite nello spazio delle fasi [x(t), v(t)] ---
+    fig1, axes = plt.subplots(2, 2, figsize=(10, 9))
+    for ax, (nome, (_, x_arr, v_arr, _)) in zip(axes.flat, risultati.items()):
+        ax.plot(x_arr, v_arr, color="#18314F", lw=1.2)
+        ax.set_title(nome)
+        ax.set_xlabel("x")
+        ax.set_ylabel("v")
+        ax.set_aspect("equal", adjustable="datalim")  # Mantiene le circonferenze non deformate
+        ax.grid(True, ls=":", alpha=0.6)
+
+    fig1.suptitle(r"Spazio delle fasi $[x(t), v(t)]$ su $10\,T$ ($\Delta t = 0.05$)")
+    plt.tight_layout()
+    # Decommenta la riga seguente per esportare il PDF vettoriale per LaTeX:
+    fig1.savefig("../Figure/fasi_oscillatore.pdf", bbox_inches="tight")
+
+    # --- FIGURA 2: Deriva energetica normalizzata |dE / E0| / t (scala log) ---
+    fig2, ax = plt.subplots(figsize=(9, 5))
+    colori = ["#D9534F", "#2A7F7F", "#F0AD4E", "#18314F"]
+    for (nome, (t_arr, _, _, err_E)), col in zip(risultati.items(), colori):
+        # Si parte dall'indice 1 (t > 0) per evitare la divisione per t = 0
+        ax.semilogy(t_arr[1:], err_E[1:], lw=1.8, color=col, label=nome)
+
+    ax.set_title(r"Deriva energetica normalizzata $|\Delta E / E_0| / t$ ($\Delta t = 0.05$)")
+    ax.set_xlabel("t")
+    ax.set_ylabel(r"$|\Delta E / E_0| / t$")
+    ax.grid(True, which="both", ls=":", alpha=0.6)
+    ax.legend()
+
+    plt.tight_layout()
+    # Decommenta la riga seguente per esportare il PDF vettoriale per LaTeX:
+    #fig2.savefig("../Figure/energia_oscillatore.pdf", bbox_inches="tight")
+
+    plt.show()
+\end{lstlisting}
