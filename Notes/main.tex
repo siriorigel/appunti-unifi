@@ -1,0 +1,1313 @@
+\documentclass[11pt,a4paper,openany]{book}
+
+% ==================================================
+% PACCHETTI
+% ==================================================
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    inner=2.8cm,
+    outer=2.4cm,
+    headheight=22pt
+}
+
+% ==================================================
+% PALETTE COLORI
+% ==================================================
+
+\definecolor{navy}{HTML}{18314F}
+\definecolor{teal}{HTML}{2A7F7F}
+\definecolor{lightblue}{HTML}{F2F7FA}
+\definecolor{softteal}{HTML}{EBF5F5}
+\definecolor{sand}{HTML}{FAF8F5}
+\definecolor{slate}{HTML}{4A5568}
+\definecolor{bordergray}{HTML}{CBD5E0}
+
+% ==================================================
+% COLLEGAMENTI PDF
+% ==================================================
+
+\hypersetup{
+    pdftitle={Metodi numerici per la fisica},
+    pdfauthor={Tommaso Nardi},
+    colorlinks=true,
+    linkcolor=navy,
+    urlcolor=teal,
+    citecolor=teal
+}
+
+% ==================================================
+% STILE LISTATI
+% ==================================================
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{navy}\bfseries,
+    commentstyle=\color{slate}\itshape,
+    stringstyle=\color{teal},
+    backgroundcolor=\color{lightblue},
+    frame=leftline,
+    framerule=2.5pt,
+    rulecolor=\color{teal},
+    framesep=8pt,
+    xleftmargin=14pt,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    numbers=left,
+    numberstyle=\tiny\sffamily\color{slate},
+    stepnumber=1,
+    numbersep=10pt,
+    captionpos=b,
+    escapeinside={(*@}{@*)},
+    literate=
+        {à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1
+        {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+        {À}{{\`A}}1 {È}{{\`E}}1 {É}{{\'E}}1
+        {Ì}{{\`I}}1 {Ò}{{\`O}}1 {Ù}{{\`U}}1
+}
+
+\lstdefinestyle{cstyle}{
+    language=C,
+    rulecolor=\color{teal},
+    backgroundcolor=\color{lightblue}
+}
+
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    rulecolor=\color{navy},
+    backgroundcolor=\color{softteal}
+}
+
+% ==================================================
+% BOX TIPOGRAFICI
+% ==================================================
+
+\newtcbtheorem[number within=chapter]{teorema}{Teorema}{
+    enhanced,
+    breakable,
+    colback=lightblue,
+    colframe=navy,
+    coltitle=white,
+    fonttitle=\sffamily\bfseries,
+    boxrule=0pt,
+    leftrule=3pt,
+    arc=2pt,
+    top=8pt, bottom=8pt, left=10pt, right=10pt,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={colback=navy, arc=2pt, boxrule=0pt}
+}{thm}
+
+\newtcbtheorem[number within=chapter]{definizione}{Definizione}{
+    enhanced,
+    breakable,
+    colback=softteal,
+    colframe=teal,
+    coltitle=white,
+    fonttitle=\sffamily\bfseries,
+    boxrule=0pt,
+    leftrule=3pt,
+    arc=2pt,
+    top=8pt, bottom=8pt, left=10pt, right=10pt,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={colback=teal, arc=2pt, boxrule=0pt}
+}{def}
+
+\newtcbtheorem[number within=chapter]{osservazione}{Osservazione tecnica}{
+    enhanced,
+    breakable,
+    colback=sand,
+    colframe=slate,
+    fonttitle=\sffamily\bfseries\color{navy},
+    coltitle=navy,
+    boxrule=0.5pt,
+    borderline west={3pt}{0pt}{slate},
+    arc=2pt,
+    top=6pt, bottom=6pt, left=10pt, right=10pt
+}{obs}
+
+% ==================================================
+% TITOLI E INTESTAZIONI
+% ==================================================
+
+\titleformat{\chapter}[display]
+    {\normalfont\sffamily\bfseries\color{navy}}
+    {\filleft\Large\MakeUppercase{\chaptertitlename}\ \thechapter}
+    {1ex}
+    {\titlerule[1.2pt]\vspace{1.2ex}\Huge}
+
+\titlespacing*{\chapter}{0pt}{-15pt}{28pt}
+
+\titleformat{\section}
+    {\normalfont\sffamily\Large\bfseries\color{navy}}
+    {\thesection}{0.8em}{}
+    [\vspace{2pt}\color{bordergray}\titlerule]
+
+\titleformat{\subsection}
+    {\normalfont\sffamily\large\bfseries\color{teal}}
+    {\thesubsection}{0.8em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{slate}\leftmark}
+\fancyhead[R]{\small\sffamily\color{navy}\textbf{Metodi numerici per la fisica}}
+\fancyfoot[C]{\small\sffamily\color{slate}\thepage}
+
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{
+    \hbox to\headwidth{
+        \color{bordergray}\leaders\hrule height \headrulewidth\hfill
+    }
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+
+\setlist[itemize]{
+    itemsep=3pt,
+    topsep=4pt,
+    label=\textcolor{teal}{\textbullet}
+}
+
+% ==================================================
+% DOCUMENTO
+% ==================================================
+
+\begin{document}
+
+% ==================================================
+% COPERTINA
+% ==================================================
+
+\begin{titlepage}
+\centering
+\thispagestyle{empty}
+
+\begin{tikzpicture}[remember picture,overlay]
+    \fill[navy] (current page.north west)
+        rectangle ([yshift=-6mm]current page.north east);
+
+    \fill[teal] ([yshift=-6mm]current page.north west)
+        rectangle ([yshift=-8mm]current page.north east);
+
+    \fill[navy] (current page.south west)
+        rectangle ([yshift=6mm]current page.south east);
+
+    \draw[bordergray, line width=0.8pt]
+        ([xshift=18mm, yshift=-26mm]current page.north west)
+        rectangle
+        ([xshift=-18mm, yshift=26mm]current page.south east);
+\end{tikzpicture}
+
+\vspace*{3.2cm}
+
+{\sffamily\bfseries\large\color{teal}
+\MakeUppercase{Dispense e laboratori computazionali}}
+
+\vspace{1.2cm}
+
+\begin{tikzpicture}
+    \draw[navy, line width=1.5pt] (0,0) -- (11,0);
+\end{tikzpicture}
+
+\vspace{0.9cm}
+
+{\sffamily\bfseries\fontsize{34}{40}\selectfont\color{navy}
+Metodi numerici\\[6pt]
+per la fisica}
+
+\vspace{0.8cm}
+
+{\sffamily\Large\color{slate}
+Fondamenti teorici, algoritmi e applicazioni computazionali}
+
+\vspace{0.9cm}
+
+\begin{tikzpicture}
+    \draw[teal, line width=1pt] (0,0) -- (6,0);
+\end{tikzpicture}
+
+\vfill
+
+{\sffamily\large\bfseries\color{navy}
+Tommaso Nardi}
+
+\vspace{0.3cm}
+
+{\sffamily\small\color{slate}
+Anno Accademico 2026/2027}
+
+\vspace{1.5cm}
+\end{titlepage}
+
+% ==================================================
+% INDICE
+% ==================================================
+
+\cleardoublepage
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+
+\pagenumbering{arabic}
+
+% ==================================================
+% CAPITOLO
+% ==================================================
+
+\chapter{Teorema del limite centrale}
+
+\section{Introduzione}
+
+Il Teorema del Limite Centrale rappresenta uno dei risultati
+fondamentali della teoria della probabilità. Esso stabilisce
+che, sotto opportune ipotesi, la distribuzione della media
+campionaria di un insieme di variabili aleatorie indipendenti
+e identicamente distribuite tende a una distribuzione normale
+all'aumentare del numero di variabili considerate.
+
+L'obiettivo di questa sezione è verificare numericamente tale
+comportamento mediante una simulazione Monte Carlo realizzata
+in Python.
+
+A tale scopo, vengono generati campioni casuali, si calcolano
+le rispettive medie campionarie e se ne studia la distribuzione
+attraverso un istogramma. Il risultato numerico viene infine
+confrontato con la distribuzione gaussiana prevista teoricamente.
+
+L'analisi permette quindi di osservare concretamente la
+convergenza descritta dal Teorema del Limite Centrale.
+
+% ==================================================
+% ANALISI DEL PRIMO PROGRAMMA
+% ==================================================
+
+\subsection{Analisi del programma}
+
+Il primo programma realizza una simulazione Monte Carlo
+con l'obiettivo di confrontare la distribuzione numerica
+delle medie campionarie con una distribuzione gaussiana
+teorica.
+
+Per la generazione dei numeri casuali e per le operazioni
+matematiche viene utilizzata la libreria \texttt{NumPy},
+mentre \texttt{Matplotlib} permette di rappresentare
+graficamente i risultati. La libreria \texttt{SciPy}
+viene invece impiegata per calcolare la densità della
+distribuzione normale.
+
+\paragraph{Generazione dei campioni.}
+
+L'istruzione
+
+\begin{lstlisting}[style=pythonstyle]
+np.random.seed(44)
+\end{lstlisting}
+
+imposta il seme del generatore di numeri pseudocasuali.
+In questo modo, a parità di parametri e ambiente di
+esecuzione, è possibile ottenere gli stessi campioni
+a ogni esecuzione del programma, rendendo riproducibili
+i risultati.
+
+Successivamente, mediante
+
+\begin{lstlisting}[style=pythonstyle]
+numeri = np.random.uniform(
+    low=0.0,
+    high=1.0,
+    size=(N, M)
+)
+\end{lstlisting}
+
+viene generata una matrice di dimensione $N\times M$,
+i cui elementi sono distribuiti uniformemente
+nell'intervallo $[0,1)$.
+
+Ogni riga rappresenta un singolo esperimento Monte Carlo,
+mentre le $M$ colonne contengono le variabili uniformi
+estratte durante tale esperimento.
+
+Il calcolo delle medie viene effettuato attraverso
+
+\begin{lstlisting}[style=pythonstyle]
+medie = np.mean(numeri, axis=1)
+\end{lstlisting}
+
+Il parametro \texttt{axis=1} indica che la media viene
+calcolata lungo le righe della matrice. Si ottiene
+pertanto un array contenente $N$ valori, ciascuno
+corrispondente alla media di $M$ variabili uniformi.
+
+\paragraph{Costruzione dell'istogramma.}
+
+Per analizzare la distribuzione delle medie campionarie,
+il dominio viene suddiviso in $K$ intervalli di uguale
+ampiezza, definita da
+
+\[
+\Delta x = \frac{x_{\max}-x_{\min}}{K}.
+\]
+
+Nel programma, tale quantità viene calcolata mediante
+
+\begin{lstlisting}[style=pythonstyle]
+dx = (maxh - minh) / K
+\end{lstlisting}
+
+La funzione \texttt{np.histogram()} restituisce due
+array:
+
+\begin{itemize}
+    \item \texttt{h}: contiene il numero di campioni
+    appartenenti a ciascun intervallo;
+    \item \texttt{bin\_edges}: contiene gli estremi
+    degli intervalli.
+\end{itemize}
+
+In particolare, l'istruzione
+
+\begin{lstlisting}[style=pythonstyle]
+h, bin_edges = np.histogram(
+    medie,
+    bins=K,
+    range=(minh, maxh)
+)
+\end{lstlisting}
+
+calcola i conteggi dell'istogramma senza effettuare
+automaticamente la normalizzazione a densità
+di probabilità.
+
+Quest'ultima viene eseguita separatamente attraverso
+
+\begin{lstlisting}[style=pythonstyle]
+y = h / (N * dx)
+\end{lstlisting}
+
+Indicando con $h_k$ il numero di campioni contenuti
+nel $k$-esimo intervallo, si ottiene quindi
+
+\[
+y_k = \frac{h_k}{N\Delta x}.
+\]
+
+In questo modo, i conteggi vengono trasformati
+in una stima numerica della densità di probabilità.
+
+Per rappresentare i valori dell'istogramma si
+calcolano inoltre i centri dei singoli intervalli:
+
+\begin{lstlisting}[style=pythonstyle]
+bin_centers = (
+    bin_edges[:-1] + bin_edges[1:]
+) * 0.5
+\end{lstlisting}
+
+La notazione \texttt{[:-1]} seleziona tutti gli estremi
+tranne l'ultimo, mentre \texttt{[1:]} seleziona tutti
+gli estremi tranne il primo. La media tra i due array
+fornisce quindi il centro di ciascun intervallo.
+
+\paragraph{Calcolo della distribuzione gaussiana.}
+
+Per il confronto teorico si considera una distribuzione
+normale con media e deviazione standard coincidenti
+con quelle della media campionaria.
+
+Come ricavato nella parte teorica, i parametri sono
+
+\[
+\mu_{\overline{X}_M}=\frac{1}{2},
+\qquad
+\sigma_{\overline{X}_M}
+=\frac{1}{\sqrt{12M}}.
+\]
+
+Nel codice vengono definiti mediante
+
+\begin{lstlisting}[style=pythonstyle]
+mu = 0.5
+sigma = np.sqrt(1/(12*M))
+\end{lstlisting}
+
+La funzione \texttt{norm.pdf()} della libreria
+\texttt{SciPy} permette di calcolare la densità
+di probabilità della distribuzione normale.
+
+\begin{lstlisting}[style=pythonstyle]
+gaussiana = norm.pdf(
+    bin_centers,
+    mu,
+    sigma
+)
+\end{lstlisting}
+
+I punti nei quali viene valutata la funzione sono
+i centri degli intervalli dell'istogramma.
+In questo modo è possibile confrontare direttamente
+la densità numerica con quella teorica.
+
+\paragraph{Rappresentazione grafica.}
+
+La parte finale del programma utilizza
+\texttt{Matplotlib} per rappresentare le due
+distribuzioni nello stesso grafico.
+
+La funzione \texttt{plt.figure()} crea una nuova
+figura, mentre le due chiamate a \texttt{plt.plot()}
+tracciano rispettivamente:
+
+\begin{itemize}
+    \item la densità numerica ottenuta dalla simulazione;
+    \item la densità della distribuzione gaussiana teorica.
+\end{itemize}
+
+Entrambe le curve vengono rappresentate utilizzando
+come ascisse i centri degli intervalli
+\texttt{bin\_centers}.
+
+Le istruzioni \texttt{plt.xlabel()} e
+\texttt{plt.ylabel()} definiscono le etichette
+degli assi, mentre \texttt{plt.legend()} aggiunge
+la legenda. Infine, \texttt{plt.show()} visualizza
+il grafico.
+
+È importante osservare che, nonostante si parta
+da un istogramma, la funzione \texttt{plt.plot()}
+collega i valori della densità nei centri degli
+intervalli mediante una linea. La rappresentazione
+ottenuta è quindi una curva della densità stimata
+a partire dai conteggi dell'istogramma.
+
+% ==================================================
+% SECONDO PROGRAMMA: ANIMAZIONE
+% ==================================================
+
+\section{Evoluzione della distribuzione al variare di \texorpdfstring{$M$}{M}}
+
+\subsection{Obiettivo della simulazione}
+
+Nel primo programma è stato fissato il numero $M$
+di variabili uniformi utilizzate per calcolare
+ciascuna media campionaria.
+
+Per osservare più direttamente il comportamento
+descritto dal Teorema del Limite Centrale, si realizza
+ora una seconda simulazione nella quale il parametro
+$M$ viene fatto variare progressivamente.
+
+In particolare, il numero di variabili uniformi
+mediate assume tutti i valori interi compresi
+tra $1$ e $19$, mentre il numero di esperimenti
+Monte Carlo viene mantenuto costante e pari a
+
+\[
+N=10^6.
+\]
+
+Per ciascun valore di $M$ vengono generate
+$N$ medie campionarie e viene costruito il
+corrispondente istogramma normalizzato.
+
+L'obiettivo è visualizzare come la forma della
+distribuzione cambi all'aumentare del numero
+di variabili utilizzate per calcolare la media.
+
+\subsection{Implementazione dell'animazione}
+
+A differenza del programma precedente, in questa
+versione non viene calcolata e sovrapposta
+una gaussiana teorica.
+
+L'attenzione è rivolta esclusivamente all'evoluzione
+della distribuzione numerica delle medie campionarie.
+
+Per ottenere un'animazione viene utilizzata
+la modalità interattiva di \texttt{Matplotlib},
+attivata mediante
+
+\begin{lstlisting}[style=pythonstyle]
+plt.ion()
+\end{lstlisting}
+
+La funzione \texttt{plt.subplots()} crea una figura
+e un sistema di assi sul quale verranno rappresentati
+i risultati.
+
+Successivamente vengono calcolati i centri dei
+$K$ intervalli attraverso
+
+\begin{lstlisting}[style=pythonstyle]
+centri = np.linspace(
+    minh + dx/2,
+    maxh - dx/2,
+    K
+)
+\end{lstlisting}
+
+La funzione \texttt{np.linspace()} genera $K$
+valori equidistanti tra l'estremo iniziale e quello
+finale. In questo caso, tali valori corrispondono
+ai centri degli intervalli dell'istogramma.
+
+La linea inizialmente vuota viene creata con
+
+\begin{lstlisting}[style=pythonstyle]
+line, = ax.plot([], [], color="#18314F", lw=1.8)
+\end{lstlisting}
+
+Essa verrà aggiornata a ogni iterazione del ciclo,
+senza dover creare ogni volta un nuovo grafico.
+
+\subsection{Generazione e aggiornamento dei dati}
+
+La parte centrale del programma è costituita dal ciclo
+
+\begin{lstlisting}[style=pythonstyle]
+for M in range(1,20):
+\end{lstlisting}
+
+La funzione \texttt{range(1,20)} genera i valori
+interi da $1$ a $19$, estremi compresi.
+
+Per ciascun valore di $M$ viene generata una matrice
+di $N\times M$ numeri uniformi e vengono calcolate
+le relative medie campionarie:
+
+\begin{lstlisting}[style=pythonstyle]
+numeri = np.random.uniform(
+    low=0.0,
+    high=1.0,
+    size=(N, M)
+)
+
+medie = np.mean(numeri, axis=1)
+\end{lstlisting}
+
+Si costruisce quindi l'istogramma delle medie
+e si procede alla normalizzazione a densità
+di probabilità, utilizzando la stessa relazione
+introdotta nel programma precedente:
+
+\[
+y_k=\frac{h_k}{N\Delta x}.
+\]
+
+La funzione
+
+\begin{lstlisting}[style=pythonstyle]
+line.set_data(centri, y)
+\end{lstlisting}
+
+aggiorna i dati della linea già creata, sostituendo
+i valori precedenti con quelli relativi al nuovo
+valore di $M$.
+
+Il titolo del grafico viene aggiornato a ogni
+iterazione, così da indicare il numero di variabili
+utilizzate per il calcolo delle medie.
+
+Infine, l'istruzione
+
+\begin{lstlisting}[style=pythonstyle]
+plt.pause(2)
+\end{lstlisting}
+
+introduce una pausa di due secondi, durante la quale
+la figura viene aggiornata e resa visibile.
+
+Terminato il ciclo, la modalità interattiva viene
+disattivata mediante \texttt{plt.ioff()} e il grafico
+viene mantenuto visualizzato attraverso
+\texttt{plt.show()}.
+
+\subsection{Analisi dell'evoluzione della distribuzione}
+
+Il secondo programma consente di osservare
+direttamente il ruolo del parametro $M$ nella
+distribuzione della media campionaria.
+
+Per $M=1$, la media campionaria coincide con
+la singola variabile uniforme estratta. La
+distribuzione ottenuta è quindi uniforme
+nell'intervallo $[0,1)$.
+
+Aumentando il valore di $M$, la distribuzione
+delle medie campionarie assume progressivamente
+una forma più concentrata intorno al valore medio
+
+\[
+\mu_{\overline{X}_M}=\frac{1}{2}.
+\]
+
+Contemporaneamente, la deviazione standard diminuisce
+secondo la relazione
+
+\[
+\sigma_{\overline{X}_M}
+=\frac{1}{\sqrt{12M}}.
+\]
+
+Di conseguenza, all'aumentare di $M$, la distribuzione
+diventa progressivamente più stretta e presenta
+un massimo sempre più pronunciato in prossimità
+del valore $x=0.5$.
+
+La forma della distribuzione tende inoltre ad
+assumere un andamento a campana, in accordo
+con quanto previsto dal Teorema del Limite Centrale.
+
+È importante ricordare che la simulazione mostra
+soltanto le distribuzioni numeriche ottenute
+per valori finiti di $M$: non viene effettuato
+un confronto esplicito con la gaussiana teorica.
+Tale confronto è stato invece realizzato nel
+primo programma.
+
+\begin{osservazione}{Limiti della rappresentazione grafica}{}
+Nel programma il limite superiore dell'asse
+delle ordinate viene fissato a $3$ mediante
+l'istruzione
+
+\begin{lstlisting}[style=pythonstyle]
+ax.set_ylim(0, 3)
+\end{lstlisting}
+
+Poiché la distribuzione diventa più concentrata
+all'aumentare di $M$, il valore massimo della
+densità può superare tale limite.
+
+In questo caso, la parte superiore della curva
+non viene visualizzata completamente. Il limite
+fissato sull'asse verticale deve quindi essere
+considerato quando si interpretano i grafici
+relativi ai valori più elevati di $M$.
+\end{osservazione}
+
+\section{Discussione dei risultati}
+
+Le due simulazioni permettono di analizzare
+il Teorema del Limite Centrale da due punti
+di vista complementari.
+
+Il primo programma considera un valore fissato
+di $M$ e confronta la distribuzione numerica
+delle medie campionarie con una distribuzione
+gaussiana avente gli stessi parametri teorici.
+
+Il secondo programma, invece, permette di osservare
+l'evoluzione della distribuzione al variare
+di $M$, mostrando come la forma inizialmente
+uniforme tenda progressivamente ad assumere
+un andamento a campana.
+
+In entrambi i casi, la media della distribuzione
+rimane pari a
+
+\[
+\mu_{\overline{X}_M}=\frac{1}{2},
+\]
+
+mentre la deviazione standard diminuisce
+all'aumentare di $M$:
+
+\[
+\sigma_{\overline{X}_M}
+=\frac{1}{\sqrt{12M}}.
+\]
+
+È importante sottolineare che, per valori finiti
+di $M$, la distribuzione della media campionaria
+non è esattamente gaussiana. Il Teorema del
+Limite Centrale descrive infatti una convergenza
+in distribuzione nel limite $M\to\infty$.
+
+Inoltre, poiché le variabili iniziali sono
+uniformi nell'intervallo $[0,1)$, anche la loro
+media campionaria rimane compresa tra $0$ e $1$.
+La distribuzione normale teorica, invece, ha
+supporto su tutta la retta reale.
+
+Le differenze osservabili tra la distribuzione
+numerica e quella gaussiana sono quindi
+compatibili con il carattere approssimato
+dell'approssimazione normale per valori finiti
+di $M$.
+
+\section{Conclusioni}
+
+Le simulazioni realizzate permettono di verificare
+numericamente il comportamento previsto dal
+Teorema del Limite Centrale.
+
+Il primo programma mostra il confronto tra
+la distribuzione delle medie campionarie
+e la distribuzione gaussiana teorica, mentre
+il secondo consente di osservare l'evoluzione
+della distribuzione al variare del numero
+di variabili uniformi utilizzate per il calcolo
+della media.
+
+L'analisi evidenzia come, aumentando $M$,
+la distribuzione delle medie campionarie
+si concentri progressivamente intorno
+al valore atteso e assuma una forma sempre
+più simile a quella gaussiana.
+
+Le due implementazioni costituiscono quindi
+una verifica numerica complementare del
+Teorema del Limite Centrale.
+
+\chapter{Strutture}
+\label{cap:strutture}
+
+\section{Introduzione: dalle strutture astratte alle strutture in Python}
+
+Durante l'analisi di un problema fisico, i dati vengono modellati mediante una \emph{struttura logica} (o struttura astratta), indipendente dall'architettura dell'elaboratore. Quando l'algoritmo viene tradotto in codice eseguibile, tali strutture astratte devono essere mappate in \emph{strutture interne} rappresentabili in memoria.
+
+In molte applicazioni scientifiche è necessario raggruppare variabili eterogenee relative a una stessa entità fisica: ad esempio, per caratterizzare un punto materiale occorre associarne massa $m$, posizione $x$, velocità $v_x$ e carica (o indice di specie) $i_c$.
+
+Mentre i linguaggi compilati a basso livello (come il C) utilizzano il costrutto \texttt{struct} per allocare blocchi contigui di memoria, in Python il paradigma orientato agli oggetti mette a disposizione il decoratore \texttt{@dataclass} (dal modulo standard \texttt{dataclasses}). Esso consente di definire contenitori tipizzati i cui campi sono accessibili tramite notazione puntata:
+
+\begin{lstlisting}[style=pythonstyle]
+from dataclasses import dataclass
+
+@dataclass
+class Particella:
+    m: float
+    x: float
+    vx: float
+    ic: int = 0
+
+p1 = Particella(m=1.0, x=0.2, vx=0.5, ic=1)
+p1.m = 2.0  # Accesso e modifica tramite notazione puntata
+\end{lstlisting}
+
+\begin{osservazione}{Copia per riferimento vs copia dei valori}{obs:copia}
+A differenza delle \texttt{struct} del C, dove l'assegnazione \texttt{p2 = p1} duplica ogni campo in una nuova area di memoria, in Python l'istruzione \texttt{p2 = p1} crea un semplice riferimento (alias) allo stesso oggetto. Per ottenere una copia indipendente dei valori è necessario ricorrere alla funzione \texttt{copy.copy(p1)}.
+
+Inoltre, quando si simulano migliaia di particelle, conviene adottare un approccio vettoriale (\emph{Structure of Arrays}), incapsulando direttamente array \texttt{NumPy} all'interno della \texttt{dataclass}.
+\end{osservazione}
+
+\section{Cinetica di un gas 1D: rilassamento collisionale}
+
+\subsection{Modello fisico e condizioni iniziali}
+
+Si considera una catena monodimensionale di $N$ particelle puntiformi appartenenti a due specie differenti, caratterizzate da masse $m_1 = 1$ e $m_2 \neq m_1$ (ad esempio $m_2 = 9$), vincolate a muoversi lungo un segmento di lunghezza unitaria $[0, 1]$.
+
+All'istante iniziale, le particelle sono distribuite in modo uniforme (equidistanti) nel dominio $[0, 1]$ e possiedono velocità estratte da una distribuzione uniforme nell'intervallo $[-1, 1]$:
+
+\[
+v_i = 2(r_i - 0.5), \qquad r_i \sim \mathcal{U}(0, 1).
+\]
+
+Quando due particelle adiacenti $i-1$ e $i$ raggiungono la stessa posizione ($x_{i-1} = x_i$), avviene un urto elastico unidimensionale. Conservando quantità di moto ed energia cinetica, le velocità post-collisione $v'_{1,2}$ nel sistema di riferimento del laboratorio sono legate a quelle pre-collisione $v_{1,2}$ dalle relazioni:
+
+\begin{align}
+v'_1 &= \frac{m_2}{m_1 + m_2}(v_2 - v_1) + v_{\text{CM}}, \label{eq:urto1} \\
+v'_2 &= -\frac{m_1}{m_1 + m_2}(v_2 - v_1) + v_{\text{CM}}, \label{eq:urto2}
+\end{align}
+
+dove
+
+\[
+v_{\text{CM}} = \frac{m_1 v_1 + m_2 v_2}{m_1 + m_2}
+\]
+
+rappresenta la velocità del centro di massa della coppia. Le estremità del dominio ($x = 0$ e $x = 1$) agiscono come pareti rigide perfettamente riflettenti, per cui una particella che raggiunge il bordo inverte semplicemente la propria velocità ($v'_{1,N} = -v_{1,N}$).
+
+\subsection{Implementazione dell'algoritmo event-driven}
+
+Invece di avanzare la simulazione a passo temporale fisso, si adotta un algoritmo \emph{event-driven} (guidato dagli eventi). Per ogni particella $i$, si definiscono la distanza e la velocità relativa rispetto alla particella precedente:
+
+\[
+\Delta x_i = x_i - x_{i-1}, \qquad \Delta v_i = v_i - v_{i-1}.
+\]
+
+Per trattare in modo uniforme anche i bordi del dominio, la particella $i=0$ viene confrontata direttamente con la parete inferiore in $x=0$ ($\Delta x_0 = x_0$, $\Delta v_0 = v_0$), mentre si introduce una particella fittizia immobile in $x=1$ per rappresentare il bordo superiore ($\Delta x_N = 1 - x_{N-1}$, $\Delta v_N = -v_{N-1}$).
+
+Il tempo necessario affinché due elementi adiacenti entrino in collisione è quindi dato da:
+
+\[
+\Delta t_i = -\frac{\Delta x_i}{\Delta v_i}.
+\]
+
+In Python, il calcolo vettoriale dei tempi di collisione e l'individuazione del primo evento utile (\texttt{icoll}) vengono implementati mediante \texttt{NumPy}:
+
+\begin{lstlisting}[style=pythonstyle]
+# Calcolo dei tempi di collisione (solo per coppie in avvicinamento: dv < 0)
+dt = np.where(dv < -1e-15, -dx / dv, np.inf)
+icoll = int(np.argmin(dt))
+dt_min = dt[icoll]
+
+# Avanzamento simultaneo di tutte le particelle al tempo t + dt_min
+gas.x += gas.v * dt_min
+\end{lstlisting}
+
+Una volta aggiornate le posizioni di tutte le particelle al tempo $t + \Delta t_{\min}$, si aggiornano le velocità della sola coppia coinvolta nell'urto tramite le Eq.~\eqref{eq:urto1}--\eqref{eq:urto2} (oppure si inverte la velocità in caso di impatto con le pareti) e si ripete il ciclo fino al raggiungimento del numero prefissato di collisioni $N_{\text{coll}}$.
+
+\begin{osservazione}{Tempi di collisione negativi e campionamento statistico}{obs:tempi}
+Poiché le particelle mantengono il loro ordinamento spaziale lungo il filo ($\Delta x_i > 0$), un valore $\Delta t_i < 0$ corrisponde a $\Delta v_i > 0$: le due particelle si stanno allontanando e l'urto è virtualmente già avvenuto nel passato. Tali valori vengono esclusi assegnando loro tempo infinito (\texttt{np.inf}).
+
+Inoltre, per ridurre il rumore statistico dovuto al numero finito di particelle ($N = 2000$), una volta superato il transiente iniziale di termalizzazione si campionano le velocità a intervalli regolari di collisioni.
+\end{osservazione}
+
+\section{Analisi dell'equilibrio termodinamico}
+
+All'istante iniziale, le due specie hanno la stessa distribuzione uniforme in $[-1, 1]$, per cui il valor medio del quadrato della velocità vale:
+
+\[
+\langle v_1^2 \rangle^{(i)} = \langle v_2^2 \rangle^{(i)} = \frac{1}{2}\int_{-1}^{1} v^2 \, dv = \frac{1}{3}.
+\]
+
+Avendo masse diverse ($m_1 \neq m_2$), le due specie non si trovano inizialmente all'equipartizione dell'energia. Attraverso gli urti elastici, il sistema rilassa verso uno stato di equilibrio termodinamico in cui l'energia cinetica media per particella risulta identica per entrambe le specie ($\mathcal{E}_1^{(f)} = \mathcal{E}_2^{(f)}$) e le velocità si distribuiscono secondo la legge di Maxwell-Boltzmann monodimensionale:
+
+\[
+f_\alpha(v) = \frac{1}{\sqrt{\pi}\,v_\alpha} \exp\!\left(-\frac{v^2}{v_\alpha^2}\right), \qquad \alpha \in \{1, 2\},
+\]
+
+dove le velocità termiche caratteristiche $v_\alpha$ sono legate all'energia iniziale dalle relazioni:
+
+\[
+v_1 = \sqrt{\left(1 + \frac{m_2}{m_1}\right)\langle v^2 \rangle^{(i)}}, \qquad
+v_2 = \sqrt{\left(1 + \frac{m_1}{m_2}\right)\langle v^2 \rangle^{(i)}}.
+\]
+
+\section{Discussione dei risultati e conclusioni}
+
+La simulazione permette di verificare sia la convergenza verso la forma funzionale gaussiana sia il raggiungimento dell'equipartizione energetica. Come mostrato nel codice completo riportato nel Listing~\ref{lst:gas1d}, confrontando gli istogrammi normalizzati delle velocità campionate all'equilibrio con le curve teoriche $f_\alpha(v)$ in scala semilogaritmica, si osserva un eccellente accordo su diversi ordini di grandezza: le particelle più leggere ($m_1 = 1$) presentano una distribuzione sensibilmente più larga rispetto a quelle più pesanti ($m_2 = 9$), compensando esattamente il rapporto tra le masse.
+
+\chapter{Derivazione numerica}
+\label{cap:derivazione}
+
+\section{Introduzione: discretizzazione dei campi fisici}
+
+Numerosi processi fisici, come la dinamica dei fluidi in ambito astrofisico, sono governati da sistemi di equazioni differenziali alle derivate parziali (PDE) non lineari. In una dimensione spaziale, le equazioni di Eulero per la conservazione di massa, quantità di moto ed energia assumono la forma:
+
+\begin{align}
+\frac{\partial \rho}{\partial t} &= -u\frac{\partial \rho}{\partial x} - \rho\frac{\partial u}{\partial x}, \\
+\frac{\partial u}{\partial t} &= -u\frac{\partial u}{\partial x} - \frac{1}{\rho}\frac{\partial p}{\partial x}, \\
+\frac{\partial p}{\partial t} &= -u\frac{\partial p}{\partial x} - \gamma p\frac{\partial u}{\partial x},
+\end{align}
+
+dove $\rho$, $u$ e $p$ indicano rispettivamente densità, velocità e pressione del fluido, mentre $\gamma$ è l'indice adiabatico. La variazione locale nel tempo di ciascuna grandezza dipende direttamente dalle sue derivate spaziali.
+
+Per risolvere numericamente tali sistemi su un calcolatore dotato di risorse finite, non è possibile rappresentare i campi fisici in modo continuo: occorre restringersi a un dominio spaziale limitato $[0, L]$ e campionare le grandezze su un insieme discreto di $n_x$ punti equispaziati di passo $\Delta x = L / n_x$.
+
+In Python, un campo continuo $f(x)$ definito sul dominio $[0, L]$ viene rappresentato tramite una coppia di array monodimensionali di \texttt{NumPy}:
+
+\begin{lstlisting}[style=pythonstyle]
+nx = 32
+L = 2.0 * np.pi
+dx = L / nx
+
+x = dx * (np.arange(nx) + 0.5)  # Griglia discreta dei punti spaziali
+f = np.sin(x)                   # Valori campionati del campo f(x_i)
+\end{lstlisting}
+
+Seguendo il cosiddetto \emph{metodo delle linee}, l'integrazione del sistema viene quindi scomposta in due passaggi operativi:
+
+\begin{itemize}
+    \item si approssimano le derivate spaziali $\partial_x \rho$, $\partial_x u$ e $\partial_x p$ nei punti della griglia mediante un opportuno schema numerico;
+    \item si riduce così il sistema di PDE a un sistema di equazioni differenziali ordinarie accoppiate del tipo $\dot{\mathbf{U}} = \mathbf{f}(\mathbf{U}, t)$, integrabile nel tempo con algoritmi standard (ad esempio Runge-Kutta).
+\end{itemize}
+
+\section{Metodo delle differenze finite}
+
+\subsection{Sviluppo in serie di Taylor e ordine di accuratezza}
+
+Si consideri una funzione $f(x)$ campionata nei punti $x_i$ della griglia uniforme, indicando con $f_i = f(x_i)$. Il metodo delle differenze finite centrate consiste nell'approssimare la derivata prima $f'_i$ tramite una combinazione lineare simmetrica dei valori nei punti adiacenti:
+
+\begin{equation}
+f'_i \approx \frac{a}{\Delta x}(f_{i+1} - f_{i-1}) + \frac{b}{\Delta x}(f_{i+2} - f_{i-2}).
+\label{eq:diff_finite}
+\end{equation}
+
+Sviluppando in serie di Taylor i termini $f_{i \pm d}$ attorno al punto $x_i$:
+
+\[
+f_{i \pm d} = \sum_{k=0}^{\infty} \frac{f_i^{(k)}}{k!} (d\,\Delta x)^k (\pm 1)^k,
+\]
+
+e sostituendo nell'Eq.~\eqref{eq:diff_finite}, i termini di ordine pari si elidono per simmetria, lasciando esclusivamente le derivate di ordine dispari:
+
+\begin{equation}
+\frac{a}{\Delta x}(f_{i+1} - f_{i-1}) + \frac{b}{\Delta x}(f_{i+2} - f_{i-2}) = \sum_{k=0}^{\infty} \frac{f_i^{(2k+1)} \Delta x^{2k}}{(2k+1)!}\, 2\bigl(a + 2^{2k+1}b\bigr).
+\label{eq:taylor_espansione}
+\end{equation}
+
+Affinché la combinazione lineare riproduca esattamente $f'_i$ (coefficiente unitario per $k=0$) e annulli il primo termine di errore ($k=1$), i coefficienti $a$ e $b$ devono soddisfare il sistema lineare:
+
+\[
+\begin{cases}
+2a + 4b = 1, \\
+a + 8b = 0.
+\end{cases}
+\]
+
+In Python, tale sistema può essere risolto numericamente mediante il modulo di algebra lineare \texttt{np.linalg.solve()}:
+
+\begin{lstlisting}[style=pythonstyle]
+A = np.array([[2.0, 4.0],
+            [1.0, 8.0]])
+noto = np.array([1.0, 0.0])
+
+a, b = np.linalg.solve(A, noto)  # Restituisce a = 2/3, b = -1/12
+\end{lstlisting}
+
+Si ottengono così i pesi ottimali dello schema a cinque punti:
+
+\[
+a = \frac{2}{3}, \qquad b = -\frac{1}{12}.
+\]
+
+Nel caso più semplice in cui si utilizzino soltanto i due punti primi vicini ($b = 0$), è possibile soddisfare unicamente la prima equazione ($2a = 1$), ottenendo $a = 1/2$.
+
+\subsection{Stima dell'errore di troncatura}
+
+L'errore di troncatura $\Delta f_i = f'_{i,\text{num}} - f'_i$ corrisponde al primo termine non nullo trascurato nello sviluppo~\eqref{eq:taylor_espansione}:
+
+\begin{itemize}
+    \item \textbf{Schema al II ordine} ($a = 1/2,\, b = 0$, primo termine residuo per $k=1$):
+    \begin{equation}
+    \Delta f_i^{(II)} = \frac{\Delta x^2}{3!} f_i^{(3)} = \frac{\Delta x^2}{6} f_i^{(3)}.
+    \label{eq:err2}
+    \end{equation}
+    \item \textbf{Schema al IV ordine} ($a = 2/3,\, b = -1/12$, primo termine residuo per $k=2$):
+    \begin{equation}
+    \Delta f_i^{(IV)} = -\frac{\Delta x^4}{30} f_i^{(5)}.
+    \label{eq:err4}
+    \end{equation}
+\end{itemize}
+
+Nel caso della funzione test $f(x) = \sin(x)$, per la quale $f^{(3)}(x) = -\cos(x)$ e $f^{(5)}(x) = \cos(x)$, le due espressioni analitiche dell'errore si traducono direttamente nelle istruzioni:
+
+\begin{lstlisting}[style=pythonstyle]
+err_teo_2 = (dx**2 / 6.0) * (-np.cos(x))
+err_teo_4 = -(dx**4 / 30.0) * np.cos(x)
+\end{lstlisting}
+
+\begin{osservazione}{Esattezza polinomiale e riduzione dell'errore}{obs:errore_der}
+Dalle Eq.~\eqref{eq:err2}--\eqref{eq:err4} segue immediatamente che lo schema al II ordine fornisce la derivata \emph{analiticamente esatta} per qualunque polinomio di grado $\le 2$ (poiché $f^{(3)} \equiv 0$), mentre lo schema al IV ordine è esatto fino ai polinomi di grado $4$ ($f^{(5)} \equiv 0$).
+
+Per una funzione armonica come $f(x) = \sin(x)$ su $[0, 2\pi]$ con $n_x = 32$ ($\Delta x = 2\pi/32$), il rapporto tra l'ampiezza dell'errore al II ordine e quella al IV ordine vale $\frac{1/6}{1/30} \frac{1}{\Delta x^2} = \frac{5}{\Delta x^2} \approx 130$, migliorando la precisione di oltre due ordini di grandezza a parità di punti griglia.
+\end{osservazione}
+
+\section{Condizioni al bordo periodiche e analisi del programma}
+
+\subsection{Trattamento dei punti di bordo}
+
+Il calcolo della derivata nei punti estremi della griglia ($i = 0, 1$ e $i = n_x - 2, n_x - 1$) richiede valori della funzione esterni all'intervallo di integrazione ($j = -2, -1$ e $j = n_x, n_x + 1$).
+
+Adottando \emph{condizioni al bordo periodiche}, si assume che il dominio di lunghezza $L = n_x \Delta x$ rappresenti una cella elementare ripetuta periodicamente nello spazio, ovvero $f_{j \pm n_x} = f_j$. Ciò consente di mappare gli indici esterni all'interno dell'array:
+
+\[
+f_{-2} = f_{n_x - 2}, \qquad f_{-1} = f_{n_x - 1}, \qquad f_{n_x} = f_0, \qquad f_{n_x + 1} = f_1.
+\]
+
+\subsection{Implementazione vettoriale in Python}
+
+Per verificare numericamente i risultati teorici, si implementa un programma in Python che calcola la derivata della funzione periodica $f(x) = \sin(x)$ sull'intervallo $[0, 2\pi]$ utilizzando $n_x = 32$ punti.
+
+\paragraph{Costruzione della griglia spaziale.}
+
+Dopo aver fissato l'ampiezza del dominio $L = 2\pi$ e il passo spaziale $\Delta x = L / n_x$, si costruisce la griglia dei punti centrati nelle celle tramite \texttt{np.arange()}:
+
+\begin{lstlisting}[style=pythonstyle]
+nx = 32
+L = 2.0 * np.pi
+dx = L / nx
+
+i = np.arange(nx)
+x = dx * (i + 0.5)
+\end{lstlisting}
+
+La funzione \texttt{np.arange(nx)} genera l'array degli indici interi $[0, 1, \dots, n_x - 1]$. L'aggiunta del termine $+0.5$ posiziona ciascun nodo al centro del rispettivo intervallo elementare, evitando che il primo punto $x_0$ e l'ultimo punto $x_{n_x-1}$ si sovrappongano sui bordi periodici.
+
+Successivamente vengono valutate sui punti della griglia sia la funzione test sia la sua derivata analitica esatta:
+
+\begin{lstlisting}[style=pythonstyle]
+f = np.sin(x)
+df_esatta = np.cos(x)
+\end{lstlisting}
+
+\paragraph{Calcolo delle derivate con condizioni periodiche.}
+
+In Python, la libreria \texttt{NumPy} permette di applicare le condizioni al bordo periodiche in modo compatto, senza ricorrere a cicli espliciti né a istruzioni condizionali, mediante la funzione \texttt{np.roll(f, shift)}.
+
+In particolare, \texttt{np.roll(f, -1)} fa scorrere tutti gli elementi dell'array di una posizione verso sinistra, portando il primo elemento $f_0$ in coda ($f_{n_x}$), mentre \texttt{np.roll(f, 1)} li sposta verso destra, portando $f_{n_x-1}$ in testa ($f_{-1}$). Lo schema al II ordine si riduce dunque a una singola istruzione vettoriale:
+
+\begin{lstlisting}[style=pythonstyle]
+def derivata_ii_ordine(f, dx):
+    return (np.roll(f, -1) - np.roll(f, 1)) / (2.0 * dx)
+\end{lstlisting}
+
+Analogamente, utilizzando scorrimenti di $\pm 1$ e $\pm 2$ posizioni con i pesi $a = 2/3$ e $b = -1/12$, si implementa lo schema al IV ordine:
+
+\begin{lstlisting}[style=pythonstyle]
+def derivata_iv_ordine(f, dx):
+    a = 2.0 / 3.0
+    b = -1.0 / 12.0
+    term1 = a * (np.roll(f, -1) - np.roll(f, 1))
+    term2 = b * (np.roll(f, -2) - np.roll(f, 2))
+    return (term1 + term2) / dx
+\end{lstlisting}
+
+\paragraph{Confronto con l'errore di troncatura e salvataggio.}
+
+Per confrontare l'errore numerico effettivo con le stime teoriche~\eqref{eq:err2} e~\eqref{eq:err4}, si valutano le derivate analitiche terza e quinta della funzione seno ($f^{(3)}(x) = -\cos(x)$ e $f^{(5)}(x) = \cos(x)$):
+
+\begin{lstlisting}[style=pythonstyle]
+err_num_2 = df_2 - df_esatta
+err_teo_2 = (dx**2 / 6.0) * (-np.cos(x))
+
+err_num_4 = df_4 - df_esatta
+err_teo_4 = -(dx**4 / 30.0) * np.cos(x)
+\end{lstlisting}
+
+Infine, i risultati numerici e teorici vengono affiancati per colonne mediante \texttt{np.column\_stack()} e salvati su un file di testo con \texttt{np.savetxt()}, prima di essere rappresentati graficamente con \texttt{Matplotlib}:
+
+\begin{lstlisting}[style=pythonstyle]
+tabella = np.column_stack((x, f, df_2, err_num_2, err_teo_2, df_4, err_num_4, err_teo_4))
+np.savetxt("derivazione_risultati.txt", tabella)
+\end{lstlisting}
+
+\section{Discussione dei risultati e conclusioni}
+
+Come mostrato nella Fig.~\ref{fig:errore_derivata} e nel listato completo riportato nel Listing~\ref{lst:derivazione}, l'applicazione dei due schemi alle differenze finite alla funzione $f(x) = \sin(x)$ campionata su $n_x = 32$ punti conferma pienamente le previsioni dell'analisi di Taylor.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{Figure/errore_derivata.pdf}
+    \caption{Confronto tra l'errore numerico misurato $\Delta f(x) = f'_{\text{num}}(x) - \cos(x)$ (rombi blu) e la stima teorica di troncatura (linea tratteggiata) per $f(x) = \sin(x)$ con $n_x = 32$ punti: schema al II ordine (a sinistra) e schema al IV ordine (a destra).}
+    \label{fig:errore_derivata}
+\end{figure}
+
+L'errore numerico misurato si sovrappone punto per punto alle curve analitiche di troncatura date dalle Eq.~\eqref{eq:err2} e~\eqref{eq:err4}: mentre lo schema al II ordine presenta un errore massimo pari a circa $6.38 \times 10^{-3}$, lo schema al IV ordine riduce l'errore massimo a circa $4.91 \times 10^{-5}$, con un guadagno di accuratezza di oltre due ordini di grandezza.
+
+L'adozione di schemi di ordine superiore combinata con l'implementazione vettoriale tramite \texttt{np.roll()} consente dunque di ottenere un'elevata precisione nel calcolo dei gradienti spaziali mantenendo contenuto il numero di punti della griglia computazionale.
+
+\chapter{Integrazione Temporale di ODE e Simulazione Dinamica}
+\label{cap:integrazione_ode}
+
+Nel capitolo precedente abbiamo affrontato la discretizzazione delle derivate spaziali tramite differenze finite. Tuttavia, la maggior parte dei fenomeni fisici descrive l'evoluzione di un sistema nel \emph{tempo}: dalla meccanica del punto materiale alla dinamica dei fluidi, fino alle simulazioni astrofisiche. Quando si applica il \emph{metodo delle linee} a un'equazione alle derivate parziali, una volta discretizzato lo spazio su una griglia, il problema si riduce a un sistema accoppiato di equazioni differenziali ordinarie (ODE) del primo ordine nella variabile temporale:
+\begin{equation}
+    \frac{\mathrm{d}\mathbf{u}}{\mathrm{d}t} = \mathbf{f}(\mathbf{u}, t),
+    \label{eq:ode_generale}
+\end{equation}
+dove $\mathbf{u}(t) \in \mathbb{R}^N$ è il \emph{vettore di stato} del sistema all'istante $t$ e $\mathbf{f}(\mathbf{u}, t)$ rappresenta il campo vettoriale (la legge fisica) che ne governa l'evoluzione istantanea.
+
+In questo capitolo vedremo come tradurre questa formulazione matematica in un'architettura software modulare: separeremo nettamente il \emph{modello fisico} (che definisce lo stato $\mathbf{u}$ e la funzione $\mathbf{f}$) dal \emph{motore numerico} (gli integratori temporali), verificando infine la bontà degli schemi sul banco di prova fondamentale della fisica computazionale: l'oscillatore armonico.
+
+% ==============================================================================
+\section{Dal continuo al discreto: gli schemi Runge--Kutta}
+\label{sec:teoria_rk}
+% ==============================================================================
+
+Integrare numericamente l'Eq.~\eqref{eq:ode_generale} significa avanzare la soluzione da un istante discreto $t_n$ all'istante successivo $t_{n+1} = t_n + \Delta t$, noto lo stato $\mathbf{u}_n \approx \mathbf{u}(t_n)$. Dal teorema fondamentale del calcolo integrale si ha:
+\begin{equation}
+    \mathbf{u}(t_{n+1}) = \mathbf{u}(t_n) + \int_{t_n}^{t_{n+1}} \mathbf{f}(\mathbf{u}(t), t)\,\mathrm{d}t.
+    \label{eq:integrale_esatto_ode}
+\end{equation}
+Poiché l'integranda dipende dalla traiettoria incognita $\mathbf{u}(t)$ all'interno dell'intervallo $[t_n, t_{n+1}]$, i diversi metodi numerici si distinguono per il modo in cui approssimano l'integrale nell'Eq.~\eqref{eq:integrale_esatto_ode} tramite una combinazione pesata di valutazioni della pendenza $\mathbf{f}$.
+
+\subsection{Metodo di Eulero esplicito (I ordine)}
+Sviluppando $\mathbf{u}(t_n + \Delta t)$ in serie di Taylor attorno a $t_n$ fino al primo ordine e sostituendo $\dot{\mathbf{u}}(t_n) = \mathbf{f}(\mathbf{u}_n, t_n)$, si ottiene il \textbf{metodo di Eulero esplicito}:
+\begin{equation}
+    \mathbf{u}_{n+1} = \mathbf{u}_n + \Delta t\,\mathbf{f}(\mathbf{u}_n, t_n).
+    \label{eq:eulero_esplicito}
+\end{equation}
+Geometricamente, l'Eq.~\eqref{eq:eulero_esplicito} sostituisce la curva reale $\mathbf{u}(t)$ con la sua retta tangente nel punto iniziale $(t_n, \mathbf{u}_n)$ su tutto l'intervallo $\Delta t$. L'errore locale di troncamento su un singolo passo è $\mathcal{O}(\Delta t^2)$, che accumulandosi su $N \propto 1/\Delta t$ passi produce un errore globale del primo ordine, $\mathcal{O}(\Delta t)$.
+
+Sebbene sia immediato da implementare, questo schema soffre di un difetto strutturale grave per i sistemi fisici conservativi: valutando la forza sempre all'inizio dell'intervallo, esso sovrastima sistematicamente la curvatura della traiettoria, iniettando energia fittizia nel sistema a ogni passo e rendendo l'integrazione intrinsecamente instabile.
+
+\subsection{Metodo di Eulero modificato e Runge--Kutta del II ordine}
+Per abbattere l'errore di troncamento occorre stimare una pendenza rappresentativa dell'intero intervallo $[t_n, t_{n+1}]$. Espandendo $\mathbf{u}(t_n + \Delta t)$ fino al secondo ordine e ricordando la derivata totale $\ddot{\mathbf{u}} = \frac{\mathrm{d}\mathbf{f}}{\mathrm{d}t} = \frac{\partial \mathbf{f}}{\partial t} + \frac{\partial \mathbf{f}}{\partial \mathbf{u}}\cdot\mathbf{f}$, si ottiene:
+\begin{equation}
+    \mathbf{u}(t_{n+1}) = \mathbf{u}_n + \mathbf{f}_n \Delta t + \left[ \left(\frac{\partial \mathbf{f}}{\partial t}\right)_n + \left(\frac{\partial \mathbf{f}}{\partial \mathbf{u}}\right)_n \mathbf{f}_n \right]\frac{\Delta t^2}{2} + \mathcal{O}(\Delta t^3).
+    \label{eq:taylor_2_ode}
+\end{equation}
+La famiglia dei metodi \textbf{Runge--Kutta del II ordine (RK2)} riproduce esattamente l'Eq.~\eqref{eq:taylor_2_ode} senza richiedere il calcolo analitico delle derivate parziali di $\mathbf{f}$, bensì combinando due valutazioni della funzione in punti distinti:
+\begin{align}
+    \mathbf{u}^{(1)} &= \mathbf{u}_n + a_{10}\,\Delta t\,\mathbf{f}(\mathbf{u}_n, t_n), \label{eq:rk2_stage1}\\
+    \mathbf{u}_{n+1} &= \mathbf{u}_n + \Delta t \left[ a_{20}\,\mathbf{f}(\mathbf{u}_n, t_n) + a_{21}\,\mathbf{f}(\mathbf{u}^{(1)}, t_n + c_2 \Delta t) \right]. \label{eq:rk2_stage2}
+\end{align}
+Sviluppando $\mathbf{f}(\mathbf{u}^{(1)}, t_n + c_2 \Delta t)$ in serie di Taylor e confrontando i coefficienti con l'Eq.~\eqref{eq:taylor_2_ode}, si ricavano tre condizioni algebriche per quattro incognite:
+\begin{equation}
+    a_{20} + a_{21} = 1, \qquad a_{10}\,a_{21} = \frac{1}{2}, \qquad c_2\,a_{21} = \frac{1}{2}.
+    \label{eq:vincoli_rk2}
+\end{equation}
+Esiste dunque una famiglia infinita di schemi accurati al secondo ordine, tra cui spiccano due scelte canoniche:
+\begin{enumerate}
+    \item \textbf{Metodo di Eulero modificato (o del punto medio):} si pone $a_{20} = 0$, ottenendo $a_{21} = 1$ e $a_{10} = c_2 = 1/2$. È uno schema \emph{predittore-correttore}: si compie un passo di prova di $\Delta t/2$ per stimare lo stato intermedio $\mathbf{u}^{(1)}$ e si usa la pendenza valutata al centro dell'intervallo per avanzare dell'intero passo $\Delta t$:
+    \begin{equation}
+        \mathbf{u}_{n+1} = \mathbf{u}_n + \Delta t\,\mathbf{f}\!\left(\mathbf{u}_n + \frac{\Delta t}{2}\mathbf{f}_n,\, t_n + \frac{\Delta t}{2}\right).
+    \end{equation}
+    \item \textbf{Schema RK2 simmetrico (metodo di Heun):} si sceglie $a_{20} = a_{21} = 1/2$ e $a_{10} = c_2 = 1$. Si esegue un passo di prova completo fino a $t_{n+1}$ e si avanza utilizzando la media aritmetica tra la pendenza iniziale e quella finale (analogo alla regola dei trapezi):
+    \begin{equation}
+        \mathbf{u}^{(1)} = \mathbf{u}_n + \Delta t\,\mathbf{f}_n, \qquad
+        \mathbf{u}_{n+1} = \mathbf{u}_n + \frac{\Delta t}{2}\left[ \mathbf{f}_n + \mathbf{f}(\mathbf{u}^{(1)}, t_{n+1}) \right].
+    \end{equation}
+\end{enumerate}
+
+\subsection{Metodo Runge--Kutta classico del IV ordine (RK4)}
+Aumentando il numero di stadi intermedi è possibile annullare i termini di errore di Taylor fino all'ordine $\Delta t^4$. Lo schema standard di riferimento per problemi non-stiff in fisica e fluidodinamica computazionale è il metodo \textbf{Runge--Kutta del IV ordine (RK4)}, che calcola quattro incrementi successivi nello spazio delle fasi:
+\begin{align}
+    \mathbf{k}_1 &= \Delta t\,\mathbf{f}(\mathbf{u}_n, t_n), \label{eq:rk4_k1}\\
+    \mathbf{k}_2 &= \Delta t\,\mathbf{f}\!\left(\mathbf{u}_n + \frac{1}{2}\mathbf{k}_1,\, t_n + \frac{\Delta t}{2}\right), \label{eq:rk4_k2}\\
+    \mathbf{k}_3 &= \Delta t\,\mathbf{f}\!\left(\mathbf{u}_n + \frac{1}{2}\mathbf{k}_2,\, t_n + \frac{\Delta t}{2}\right), \label{eq:rk4_k3}\\
+    \mathbf{k}_4 &= \Delta t\,\mathbf{f}(\mathbf{u}_n + \mathbf{k}_3,\, t_n + \Delta t), \label{eq:rk4_k4}
+\end{align}
+combinandoli infine con una media pesata equivalente alla formula di quadratura di Simpson:
+\begin{equation}
+    \mathbf{u}_{n+1} = \mathbf{u}_n + \frac{1}{6}\left(\mathbf{k}_1 + 2\mathbf{k}_2 + 2\mathbf{k}_3 + \mathbf{k}_4\right).
+    \label{eq:rk4_update}
+\end{equation}
+L'errore locale è $\mathcal{O}(\Delta t^5)$ e l'errore globale scala come $\mathcal{O}(\Delta t^4)$: dimezzare $\Delta t$ riduce l'errore di un fattore $2^4 = 16$.
+
+% ==============================================================================
+\section{Architettura software: disaccoppiare la fisica dal calcolo}
+\label{sec:architettura_ode}
+% ==============================================================================
+
+Un principio cardine nella scrittura di codici scientifici puliti e riutilizzabili consiste nel \textbf{separare il dominio fisico dall'algoritmo numerico}. Se osserviamo le Eqs.~\eqref{eq:eulero_esplicito}--\eqref{eq:rk4_update}, notiamo che gli integratori non hanno bisogno di sapere se stanno risolvendo il moto di un pianeta, la carica di un condensatore o l'evoluzione di un'onda: essi operano esclusivamente su un array numerico $\mathbf{u}$ e chiamano una funzione astratta $\mathbf{f}(\mathbf{u}, t)$.
+
+In Python questo disaccoppiamento si realizza in modo naturale sfruttando due caratteristiche del linguaggio:
+\begin{enumerate}
+    \item \textbf{Vettorizzazione tramite NumPy:} poiché gli array \texttt{np.ndarray} supportano direttamente le operazioni algebriche elemento per elemento (\texttt{+}, \texttt{*}), una singola riga come \texttt{u + dt * f(u, t)} funziona identicamente sia per una singola variabile scalare ($N=1$) sia per un sistema di migliaia di equazioni accoppiate ($N \gg 1$), eliminando qualsiasi ciclo esplicito sulle componenti.
+    \item \textbf{Funzioni come oggetti di prima classe e dizionari di dispatch:} in Python una funzione può essere passata come argomento a un'altra funzione e memorizzata all'interno di un dizionario. Possiamo così raccogliere i quattro integratori in una struttura \texttt{INTEGRATORI} e testarli in modo uniforme all'interno di un unico ciclo:
+\end{enumerate}
+
+\begin{lstlisting}[language=Python, caption={Implementazione vettoriale degli integratori generici e dizionario di dispatch.}]
+def passo_eulero(f, u, t, dt):
+    return u + dt * f(u, t)
+
+def passo_rk4(f, u, t, dt):
+    k1 = dt * f(u, t)
+    k2 = dt * f(u + 0.5 * k1, t + 0.5 * dt)
+    k3 = dt * f(u + 0.5 * k2, t + 0.5 * dt)
+    k4 = dt * f(u + k3, t + dt)
+    return u + (k1 + 2.0 * k2 + 2.0 * k3 + k4) / 6.0
+
+INTEGRATORI = {
+    "Eulero": passo_eulero,
+    "Eulero Modificato": passo_eulero_modificato,
+    "Runge-Kutta 2": passo_rk2,
+    "Runge-Kutta 4": passo_rk4,
+}
+\end{lstlisting}
+
+% ==============================================================================
+\section{Applicazione: l'oscillatore armonico}
+\label{sec:oscillatore_armonico}
+% ==============================================================================
+
+Per validare gli integratori prima di applicarli a sistemi privi di soluzione esatta, li mettiamo alla prova sull'\textbf{oscillatore armonico semplice}. Un punto materiale di massa $m$ soggetto a una forza elastica di richiamo $F = -kx$ soddisfa l'equazione del secondo ordine $m\ddot{x} = -kx$. Posta $\omega = \sqrt{k/m}$ la pulsazione propria del sistema (con periodo $T = 2\pi/\omega$), l'equazione può essere riscritta come un sistema autonomo di due ODE del primo ordine nello spazio delle fasi $(x, v)$:
+\begin{equation}
+    \mathbf{u} = \begin{pmatrix} x \\ v \end{pmatrix}, \qquad
+    \frac{\mathrm{d}}{\mathrm{d}t}\begin{pmatrix} x \\ v \end{pmatrix} =
+    \begin{pmatrix} v \\ -\omega^2 x \end{pmatrix} = \mathbf{f}(\mathbf{u}, t).
+    \label{eq:sistema_oscillatore}
+\end{equation}
+Assegnate le condizioni iniziali $x(0) = x_0$ e $v(0) = v_0$, la soluzione analitica esatta è:
+\begin{equation}
+    x(t) = x_0 \cos(\omega t) + \frac{v_0}{\omega}\sin(\omega t), \qquad
+    v(t) = v_0 \cos(\omega t) - x_0 \omega \sin(\omega t),
+    \label{eq:soluzione_analitica_osc}
+\end{equation}
+che descrive nello spazio delle fasi un'ellisse chiusa (una circonferenza di raggio unitario per $\omega = 1$, $x_0 = 1$, $v_0 = 0$) lungo la quale l'energia meccanica specifica
+\begin{equation}
+    \frac{E}{m} = \frac{1}{2}v^2 + \frac{1}{2}\omega^2 x^2 = \frac{E_0}{m}
+    \label{eq:energia_oscillatore}
+\end{equation}
+si conserva rigorosamente costante nel tempo.
+
+\subsection{Modellazione orientata agli oggetti del punto materiale}
+Sul versante informatico, invece di disperdere posizione, velocità e pulsazione in variabili isolate, incapsuliamo le proprietà fisiche dell'oscillatore in una struttura dati dedicata tramite il decoratore \texttt{@dataclass}:
+
+\begin{lstlisting}[language=Python, caption={Incapsulamento dello stato dinamico e delle osservabili fisiche tramite \texttt{@dataclass} e \texttt{@property}.}]
+@dataclass
+class PuntoMateriale:
+    x: float
+    v: float
+    omega: float = 1.0
+
+    @property
+    def stato(self):
+        return np.array([self.x, self.v], dtype=float)
+
+    def energia(self):
+        return 0.5 * (self.v**2 + (self.omega * self.x)**2)
+\end{lstlisting}
+
+Questa scelta coniuga chiarezza fisica e sicurezza del codice:
+\begin{itemize}
+    \item L'oggetto \texttt{p = PuntoMateriale(x=1.0, v=0.0)} rappresenta direttamente l'entità fisica.
+    \item Il decoratore \texttt{@property} trasforma il metodo \texttt{stato} in un attributo calcolato in sola lettura: scrivendo \texttt{p.stato} (senza parentesi) si ottiene al volo l'array NumPy $\mathbf{u} = [x, v]$ pronto per essere passato agli integratori, evitando di duplicare dati in memoria e garantendo che il vettore di stato sia sempre sincronizzato con \texttt{p.x} e \texttt{p.v}.
+    \item Il metodo \texttt{p.energia()} valuta direttamente l'Eq.~\eqref{eq:energia_oscillatore}, fornendo una diagnostica fisica immediata dell'accuratezza numerica.
+\end{itemize}
+
+\begin{osservazione}
+\textbf{Cosa accade se si invertono le istruzioni nel metodo di Eulero?} 
+Nell'implementazione standard del metodo di Eulero esplicito per l'oscillatore, posizione e velocità vengono aggiornate simultaneamente usando i valori al passo $n$:
+\[
+    x_{n+1} = x_n + \Delta t\, v_n, \qquad v_{n+1} = v_n - \Delta t\, \omega^2 x_n.
+\]
+Se invece si aggiorna prima la velocità e si utilizza \emph{immediatamente} il nuovo valore $v_{n+1}$ per aggiornare la posizione:
+\[
+    v_{n+1} = v_n - \Delta t\, \omega^2 x_n, \qquad x_{n+1} = x_n + \Delta t\, v_{n+1},
+\]
+si ottiene il cosiddetto \textbf{metodo di Eulero simplettico} (o semi-implicito). Sebbene resti formalmente del primo ordine in $\Delta t$, questo schema preserva la struttura geometria dello spazio delle fasi (il determinante della matrice di transizione è unitario, $\det M = 1$): di conseguenza l'energia non diverge esponenzialmente come nell'Eulero esplicito, ma oscilla limitatamente attorno al valore esatto $E_0$ su tempi arbitrariamente lunghi.
+\end{osservazione}
+
+\subsection{Diagnostica nello spazio delle fasi e conservazione dell'energia}
+Integrando il moto su $10$ periodi ($t \in [0, 10\,T]$) con passo $\Delta t = 0.05$ e condizioni iniziali $x_0 = 1$, $v_0 = 0$, $\omega = 1$, emergono chiaramente le differenze qualitative e quantitative tra i quattro schemi (il listato completo è riportato nell'Appendice~\ref{app:codice_cap4}):
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{Figure/fasi_oscillatore.pdf}
+    \caption{Traiettorie nello spazio delle fasi $[x(t), v(t)]$ integrate su $10\,T$ con $\Delta t = 0.05$. L'instabilità del metodo di Eulero esplicito produce una spirale divergente verso l'esterno, mentre gli schemi di ordine superiore mantengono l'orbita circolare chiusa.}
+    \label{fig:fasi_oscillatore}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{Figure/energia_oscillatore.pdf}
+    \caption{Andamento temporale in scala semilogaritmica della deriva energetica relativa normalizzata sul tempo, $|\Delta E / E_0| / t$, per i quattro integratori con $\Delta t = 0.05$.}
+    \label{fig:energia_oscillatore}
+\end{figure}
+
+Dall'analisi delle Figure~\ref{fig:fasi_oscillatore} e~\ref{fig:energia_oscillatore} si traggono tre conclusioni fondamentali:
+\begin{enumerate}
+    \item \textbf{Instabilità di Eulero esplicito:} nello spazio delle fasi la traiettoria spiraleggia rapidamente verso l'esterno, raggiungendo un raggio quasi cinque volte superiore a quello iniziale dopo soli dieci periodi. La deriva energetica normalizzata $|\Delta E / E_0| / t$ cresce fino all'ordine di $10^{-1}$.
+    \item \textbf{Equivalenza asintotica di Eulero modificato e RK2:} entrambi gli schemi del II ordine mantengono l'orbita chiusa con una deriva energetica per unità di tempo pressoché costante intorno a $\sim 2.6 \times 10^{-5}$.
+    \item \textbf{Superiorità di RK4:} a parità di passo temporale $\Delta t = 0.05$, lo schema del IV ordine riduce l'errore sull'energia a $\sim 4 \times 10^{-9}$, guadagnando quasi quattro ordini di grandezza in precisione rispetto ai metodi del II ordine.
+\end{enumerate}
+
+\appendix
+\chapter{Codici Python delle simulazioni}
+\input{Appendix/Codici.tex}
+
+\end{document}
